@@ -50,7 +50,7 @@
             <div class="modal-body row g-3">
                 <div class="col-md-6"><label class="form-label">Customer Name</label><input type="text" name="customer_name" class="form-control" value="<?= e($s['customer_name']) ?>" required></div>
                 <div class="col-md-6"><label class="form-label">Contact</label><input type="text" name="customer_contact" class="form-control" value="<?= e($s['customer_contact']) ?>"></div>
-                <div class="col-md-6"><label class="form-label">Product</label><input type="text" name="product_name" class="form-control" value="<?= e($s['product_name']) ?>" required></div>
+                <div class="col-md-6"><label class="form-label">Finished Product</label><input type="text" name="product_name" class="form-control" list="saleProductListEdit<?= $s['sale_id'] ?>" value="<?= e($s['product_name']) ?>" required><datalist id="saleProductListEdit<?= $s['sale_id'] ?>"><?php foreach ($finishedProducts as $fp): ?><option value="<?= e($fp['product_name']) ?>"></option><?php endforeach; ?></datalist></div>
                 <div class="col-md-3"><label class="form-label">Quantity</label><input type="number" step="0.01" name="quantity" class="form-control" value="<?= e($s['quantity']) ?>" required></div>
                 <div class="col-md-3"><label class="form-label">Unit</label><input type="text" name="unit" class="form-control" value="<?= e($s['unit']) ?>"></div>
                 <div class="col-md-4"><label class="form-label">Unit Price (₱)</label><input type="number" step="0.01" name="unit_price" class="form-control" value="<?= e($s['unit_price']) ?>" required></div>
@@ -72,6 +72,11 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select edit-method"><option value="Pick up by the customer" <?= ($s['delivery_method']??'Pick up by the customer')==='Pick up by the customer'?'selected':'' ?>>Pick up by the customer</option><option value="Delivered by the owner" <?= ($s['delivery_method']??'')==='Delivered by the owner'?'selected':'' ?>>Delivered by the owner</option></select></div>
+                <div class="col-md-6 pickup-field"><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= e($s['pickup_date']) ?>"></div>
+                <div class="col-md-6 owner-field"><label class="form-label">Delivery Address</label><input type="text" name="delivery_address" class="form-control" value="<?= e($s['delivery_address']) ?>"></div>
+                <div class="col-md-6 owner-field"><label class="form-label">Delivery Date</label><input type="date" name="delivery_date" class="form-control" value="<?= e($s['delivery_date']) ?>"></div>
+                <div class="col-md-6 owner-field"><label class="form-label">Delivery Status</label><select name="owner_status" class="form-select"><option <?= ($s['fulfillment_status']??'')==='Pending'?'selected':'' ?>>Pending</option><option <?= ($s['fulfillment_status']??'')==='For Delivery'?'selected':'' ?>>For Delivery</option><option <?= ($s['fulfillment_status']??'')==='Delivered'?'selected':'' ?>>Delivered</option></select></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -91,7 +96,7 @@
                 <div class="col-md-6"><label class="form-label">Sale Date</label><input type="date" name="sale_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
                 <div class="col-md-6"><label class="form-label">Customer Name</label><input type="text" name="customer_name" class="form-control" required></div>
                 <div class="col-md-6"><label class="form-label">Contact</label><input type="text" name="customer_contact" class="form-control"></div>
-                <div class="col-md-6"><label class="form-label">Product</label><input type="text" name="product_name" class="form-control" placeholder="e.g. Fresh Oyster Mushroom" required></div>
+                <div class="col-md-6"><label class="form-label">Finished Product</label><input type="text" name="product_name" class="form-control" list="saleProductList" placeholder="Select or enter a finished product" required><datalist id="saleProductList"><?php foreach ($finishedProducts as $fp): ?><option value="<?= e($fp['product_name']) ?>"></option><?php endforeach; ?></datalist></div>
                 <div class="col-md-3"><label class="form-label">Quantity</label><input type="number" step="0.01" name="quantity" class="form-control" required></div>
                 <div class="col-md-3"><label class="form-label">Unit</label><input type="text" name="unit" class="form-control" value="kg"></div>
                 <div class="col-md-4"><label class="form-label">Unit Price (₱)</label><input type="number" step="0.01" name="unit_price" class="form-control" required></div>
@@ -108,6 +113,11 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select" id="deliveryMethod"><option selected>Delivered by the owner</option><option>Pick up by the customer</option></select></div>
+                <div class="col-md-6" id="pickupFields" hidden><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= date('Y-m-d') ?>"></div>
+                <div class="col-md-6" id="ownerAddressFields"><label class="form-label">Customer Delivery Address</label><input type="text" name="delivery_address" class="form-control"></div>
+                <div class="col-md-6" id="ownerDateFields"><label class="form-label">Delivery Date</label><input type="date" name="delivery_date" class="form-control"></div>
+                <div class="col-md-6" id="ownerStatusFields"><label class="form-label">Delivery Status</label><select name="owner_status" class="form-select"><option>Pending</option><option>For Delivery</option><option>Delivered</option></select></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success">Save Sale</button></div>
         </form>

@@ -15,13 +15,16 @@
             <a href="<?= BASE_URL ?>/dashboard" class="<?= activeNav('dashboard') ?>" title="Dashboard"><span class="icon"><i data-lucide="layout-dashboard"></i></span> Dashboard</a>
         </nav>
 
-        <div class="sidebar-section-title">Farm Operations</div>
-        <nav class="sidebar-nav">
-            <a href="<?= BASE_URL ?>/production" class="<?= activeNav('production') ?>" title="Production"><span class="icon"><i data-lucide="sprout"></i></span> Production</a>
-            <a href="<?= BASE_URL ?>/harvest" class="<?= activeNav('harvest') ?>" title="Harvest"><span class="icon"><i data-lucide="wheat"></i></span> Harvest</a>
-            <a href="<?= BASE_URL ?>/processing" class="<?= activeNav('processing') ?>" title="Processing"><span class="icon"><i data-lucide="settings-2"></i></span> Processing</a>
-            <a href="<?= BASE_URL ?>/inventory" class="<?= activeNav('inventory') ?>" title="Inventory"><span class="icon"><i data-lucide="boxes"></i></span> Inventory</a>
-        </nav>
+        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+            <div class="sidebar-section-title">Farm Operations</div>
+            <nav class="sidebar-nav">
+                <a href="<?= BASE_URL ?>/production" class="<?= activeNav('production') ?>" title="Production"><span class="icon"><i data-lucide="sprout"></i></span> Production</a>
+                <a href="<?= BASE_URL ?>/harvest" class="<?= activeNav('harvest') ?>" title="Harvest"><span class="icon"><i data-lucide="wheat"></i></span> Harvest</a>
+                <a href="<?= BASE_URL ?>/processing" class="<?= activeNav('processing') ?>" title="Processing"><span class="icon"><i data-lucide="settings-2"></i></span> Processing</a>
+                <a href="<?= BASE_URL ?>/inventory" class="<?= activeNav('inventory') ?>" title="Inventory"><span class="icon"><i data-lucide="boxes"></i></span> Inventory</a>
+                <a href="<?= BASE_URL ?>/quality" class="<?= activeNav('quality') ?>" title="Quality & Losses"><span class="icon"><i data-lucide="clipboard-check"></i></span> Quality &amp; Losses</a>
+            </nav>
+        <?php endif; ?>
 
         <div class="sidebar-section-title">Business Management</div>
         <nav class="sidebar-nav">

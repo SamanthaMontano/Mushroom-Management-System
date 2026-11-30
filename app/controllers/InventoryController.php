@@ -1,11 +1,18 @@
 <?php
 class InventoryController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireOwner();
+    }
     public function index()
     {
         $data = [
             'pageTitle' => 'Inventory',
-            'items'     => $this->model('Inventory')->all('item_name ASC'),
+            'items'     => $this->model('Inventory')->allRaw(),
+            'finished'  => $this->model('Inventory')->allFinished(),
+            'adjustments' => $this->model('Inventory')->allAdjustments(),
         ];
         $this->view('inventory/index', $data);
     }
@@ -24,6 +31,7 @@ class InventoryController extends Controller
                 'unit_cost'      => (float) $this->input('unit_cost', 0),
                 'supplier'       => $this->input('supplier'),
                 'last_restocked' => $this->input('last_restocked') ?: null,
+                'expiration_date'=> $this->input('expiration_date') ?: null,
                 'status'         => Inventory::deriveStatus($qty, $reorder),
             ]);
             $this->setFlash('success', 'Inventory item added.');
@@ -45,6 +53,7 @@ class InventoryController extends Controller
                 'unit_cost'      => (float) $this->input('unit_cost', 0),
                 'supplier'       => $this->input('supplier'),
                 'last_restocked' => $this->input('last_restocked') ?: null,
+                'expiration_date'=> $this->input('expiration_date') ?: null,
                 'status'         => Inventory::deriveStatus($qty, $reorder),
             ]);
             $this->setFlash('success', 'Inventory item updated.');
@@ -57,6 +66,35 @@ class InventoryController extends Controller
         if ($this->isPost()) {
             $this->model('Inventory')->delete($id);
             $this->setFlash('success', 'Inventory item deleted.');
+        }
+        $this->redirect('inventory');
+    }
+
+    public function finishedUpdate($id)
+    {
+        if ($this->isPost()) {
+            $qty = (float) $this->input('quantity', 0);
+            $reorder = (float) $this->input('reorder_level', 0);
+            $db = Database::getConnection();
+            $stmt = $db->prepare(
+                "UPDATE finished_products SET product_name=:name,quantity=:qty,unit=:unit,production_date=:production,expiration_date=:expiration,reorder_level=:reorder,status=:status WHERE finished_id=:id"
+            );
+            $stmt->execute([
+                'name' => $this->input('product_name'), 'qty' => $qty, 'unit' => $this->input('unit'),
+                'production' => $this->input('production_date') ?: null, 'expiration' => $this->input('expiration_date') ?: null,
+                'reorder' => $reorder, 'status' => Inventory::deriveStatus($qty, $reorder), 'id' => (int) $id,
+            ]);
+            $this->setFlash('success', 'Finished product updated.');
+        }
+        $this->redirect('inventory');
+    }
+
+    public function finishedDelete($id)
+    {
+        if ($this->isPost()) {
+            Database::getConnection()->prepare("DELETE FROM finished_products WHERE finished_id=:id")
+                ->execute(['id' => (int) $id]);
+            $this->setFlash('success', 'Finished product deleted.');
         }
         $this->redirect('inventory');
     }

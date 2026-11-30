@@ -54,7 +54,7 @@ function statusBadge(string $status): string
         'Incubation' => 'info', 'Fruiting' => 'primary', 'Harvesting' => 'warning',
         'Completed' => 'success', 'Failed' => 'danger',
         'Paid' => 'success', 'Pending' => 'warning', 'Partial' => 'info',
-        'Delivered' => 'success', 'In Transit' => 'primary', 'Cancelled' => 'danger',
+        'Delivered' => 'success', 'For Delivery' => 'primary',
         'In Progress' => 'warning',
         'A' => 'success', 'B' => 'info', 'C' => 'warning', 'Reject' => 'danger',
     ];

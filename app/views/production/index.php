@@ -152,6 +152,15 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <?php foreach (['Incubation','Fruiting','Harvesting','Completed','Failed'] as $st): ?>
+                            <option value="<?= $st ?>" <?= $st === 'Incubation' ? 'selected' : '' ?>><?= $st ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <div class="form-text">Only Fruiting and Harvesting batches are available in Harvest.</div>
+                </div>
                 <div class="col-12">
                     <label class="form-label">Notes</label>
                     <textarea name="notes" class="form-control" rows="2"></textarea>

@@ -1,6 +1,14 @@
 <?php
 class Report extends Model
 {
+    public function rejectedTotal(string $from, string $to): float
+    {
+        return (float) $this->scalar("SELECT COALESCE(SUM(quantity),0) FROM rejected_products WHERE date_rejected BETWEEN :f AND :t", ['f'=>$from,'t'=>$to]);
+    }
+    public function lossTotal(string $from, string $to): float
+    {
+        return (float) $this->scalar("SELECT COALESCE(SUM(quantity),0) FROM farm_losses WHERE date_lost BETWEEN :f AND :t", ['f'=>$from,'t'=>$to]);
+    }
     public function salesTotal(string $from, string $to): float
     {
         return (float) $this->scalar(

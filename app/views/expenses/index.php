@@ -6,32 +6,57 @@
     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> Add Expense</button>
 </div>
 
-<div class="card-panel">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Recorded By</th><th></th></tr></thead>
-            <tbody>
-            <?php if (empty($expenses)): ?>
-                <tr><td colspan="6" class="text-center text-muted py-4">No expenses recorded yet.</td></tr>
-            <?php endif; ?>
-            <?php foreach ($expenses as $ex): ?>
-                <tr>
-                    <td><?= niceDate($ex['expense_date']) ?></td>
-                    <td><span class="badge text-bg-light border"><?= e($ex['category']) ?></span></td>
-                    <td><?= e($ex['description']) ?></td>
-                    <td class="fw-semibold text-danger"><?= peso($ex['amount']) ?></td>
-                    <td><?= e($ex['recorder_name'] ?? '—') ?></td>
-                    <td class="text-end">
-                        <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?= $ex['expense_id'] ?>"><i class="bi bi-pencil"></i></button>
-                        <form action="<?= BASE_URL ?>/expense/delete/<?= $ex['expense_id'] ?>" method="POST" class="d-inline confirm-delete">
-                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+<?php
+$expenseCategories = ['Substrate','Utilities','Labor','Equipment','Transport','Packaging','Rent','Other'];
+foreach ($expenses as $expense) {
+    if (!in_array($expense['category'], $expenseCategories, true)) {
+        $expenseCategories[] = $expense['category'];
+    }
+}
+$expenseTabs = [['label' => 'All', 'category' => null]];
+foreach ($expenseCategories as $category) {
+    $expenseTabs[] = ['label' => $category, 'category' => $category];
+}
+?>
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <?php foreach ($expenseTabs as $tabIndex => $tab): ?>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link <?= $tabIndex === 0 ? 'active' : '' ?>" id="expense-tab-<?= $tabIndex ?>" data-bs-toggle="tab" data-bs-target="#expense-pane-<?= $tabIndex ?>" type="button" role="tab" aria-controls="expense-pane-<?= $tabIndex ?>" aria-selected="<?= $tabIndex === 0 ? 'true' : 'false' ?>"><?= e($tab['label']) ?></button>
+        </li>
+    <?php endforeach; ?>
+</ul>
+
+<div class="tab-content">
+    <?php foreach ($expenseTabs as $tabIndex => $tab): ?>
+        <div class="tab-pane fade <?= $tabIndex === 0 ? 'show active' : '' ?>" id="expense-pane-<?= $tabIndex ?>" role="tabpanel" aria-labelledby="expense-tab-<?= $tabIndex ?>" tabindex="0">
+            <div class="card-panel table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Recorded By</th><th></th></tr></thead>
+                    <tbody>
+                    <?php $shown = 0; foreach ($expenses as $ex): ?>
+                        <?php if ($tab['category'] !== null && $ex['category'] !== $tab['category']) continue; $shown++; ?>
+                        <tr>
+                            <td><?= niceDate($ex['expense_date']) ?></td>
+                            <td><span class="badge text-bg-light border"><?= e($ex['category']) ?></span></td>
+                            <td><?= e($ex['description']) ?></td>
+                            <td class="fw-semibold text-danger"><?= peso($ex['amount']) ?></td>
+                            <td><?= e($ex['recorder_name'] ?? '—') ?></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?= $ex['expense_id'] ?>"><i class="bi bi-pencil"></i></button>
+                                <form action="<?= BASE_URL ?>/expense/delete/<?= $ex['expense_id'] ?>" method="POST" class="d-inline confirm-delete">
+                                    <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (!$shown): ?>
+                        <tr><td colspan="6" class="text-center text-muted py-4"><?= $tab['category'] === null ? 'No expenses recorded yet.' : 'No expenses in this category yet.' ?></td></tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    <?php endforeach; ?>
 </div>
 
 <?php foreach ($expenses as $ex): ?>

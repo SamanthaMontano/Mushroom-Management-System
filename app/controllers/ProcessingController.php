@@ -1,6 +1,11 @@
 <?php
 class ProcessingController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireOwner();
+    }
     public function index()
     {
         $data = [

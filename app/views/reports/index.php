@@ -32,6 +32,20 @@
     </div>
     <div class="col-6 col-lg-3">
         <div class="stat-card">
+            <div class="stat-icon stat-icon--red"><i class="bi bi-x-circle"></i></div>
+            <div class="stat-value"><?= number_format($rejectedTotal,2) ?></div>
+            <div class="stat-label">Rejected Quantity</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon--amber"><i class="bi bi-trash3"></i></div>
+            <div class="stat-value"><?= number_format($lossTotal,2) ?></div>
+            <div class="stat-label">Farm Loss Quantity</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
             <div class="stat-icon stat-icon--red"><i class="bi bi-receipt"></i></div>
             <div class="stat-value"><?= peso($expenseTotal) ?></div>
             <div class="stat-label">Total Expenses</div>

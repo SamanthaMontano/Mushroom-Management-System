@@ -1,6 +1,65 @@
 // CMD - shared front-end behaviors
 
 document.addEventListener('DOMContentLoaded', function () {
+    const deliveryMethod = document.getElementById('deliveryMethod');
+    function toggleDeliveryFields() {
+        if (!deliveryMethod) return;
+        const owner = deliveryMethod.value === 'Delivered by the owner';
+        ['ownerAddressFields','ownerDateFields','ownerStatusFields'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.hidden = !owner;
+        });
+        ['pickupFields'].forEach(id => {
+            const el = document.getElementById(id); if (el) el.hidden = owner;
+        });
+    }
+    if (deliveryMethod) {
+        deliveryMethod.addEventListener('change', toggleDeliveryFields);
+        toggleDeliveryFields();
+    }
+    document.querySelectorAll('.edit-method').forEach(function (select) {
+        const modal = select.closest('.modal');
+        function toggleEditMethod() {
+            const owner = select.value === 'Delivered by the owner';
+            modal.querySelectorAll('.pickup-field').forEach(el => el.hidden = owner);
+            modal.querySelectorAll('.owner-field').forEach(el => el.hidden = !owner);
+        }
+        select.addEventListener('change', toggleEditMethod);
+        toggleEditMethod();
+    });
+    const deliveryMethodSelect = document.getElementById('deliveryMethodSelect');
+    function toggleDeliveryModalMethod() {
+        if (!deliveryMethodSelect) return;
+        const owner = deliveryMethodSelect.value === 'Delivered by the owner';
+        ['ownerAddressField','ownerDateField','ownerStatusField'].forEach(function (id) {
+            const field = document.getElementById(id); if (field) field.hidden = !owner;
+        });
+        const pickupDate = document.getElementById('pickupDateField');
+        if (pickupDate) pickupDate.hidden = owner;
+    }
+    if (deliveryMethodSelect) {
+        deliveryMethodSelect.addEventListener('change', toggleDeliveryModalMethod);
+        toggleDeliveryModalMethod();
+    }
+    document.querySelectorAll('.delivery-method-edit').forEach(function (select) {
+        const modal = select.closest('.modal');
+        function toggleEditDeliveryMethod() {
+            const owner = select.value === 'Delivered by the owner';
+            modal.querySelectorAll('.pickup-date-edit').forEach(el => el.hidden = owner);
+            modal.querySelectorAll('.owner-address-edit,.owner-date-edit,.owner-status-edit').forEach(el => el.hidden = !owner);
+        }
+        select.addEventListener('change', toggleEditDeliveryMethod);
+        toggleEditDeliveryMethod();
+    });
+    document.querySelectorAll('.inventory-search').forEach(function (input) {
+        input.addEventListener('input', function () {
+            const table = document.querySelector(input.dataset.target);
+            if (!table) return;
+            const query = input.value.trim().toLowerCase();
+            table.querySelectorAll('tbody tr').forEach(row => {
+                row.hidden = query !== '' && !row.textContent.toLowerCase().includes(query);
+            });
+        });
+    });
     const root = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
     const sidebarCollapse = document.getElementById('sidebarCollapse');

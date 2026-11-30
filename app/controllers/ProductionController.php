@@ -1,6 +1,11 @@
 <?php
 class ProductionController extends Controller
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->requireOwner();
+    }
     public function index()
     {
         $model = $this->model('Production');

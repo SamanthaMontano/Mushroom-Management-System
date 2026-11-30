@@ -23,6 +23,8 @@ class ReportController extends Controller
             'salesByProduct'   => $reportModel->salesByProduct($from, $to),
             'expensesByCategory' => $reportModel->expensesByCategory($from, $to),
             'productionSummary' => $reportModel->productionSummary($from, $to),
+            'rejectedTotal'     => $reportModel->rejectedTotal($from, $to),
+            'lossTotal'         => $reportModel->lossTotal($from, $to),
         ];
 
         $this->view('reports/index', $data);

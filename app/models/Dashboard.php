@@ -20,6 +20,13 @@ class Dashboard extends Model
         );
     }
 
+    public function salesCountThisMonth(): int
+    {
+        return (int) $this->scalar(
+            "SELECT COUNT(*) FROM sales WHERE MONTH(sale_date) = MONTH(CURDATE()) AND YEAR(sale_date) = YEAR(CURDATE())"
+        );
+    }
+
     public function expensesThisMonth(): float
     {
         return (float) $this->scalar(
@@ -34,7 +41,7 @@ class Dashboard extends Model
 
     public function pendingDeliveries(): int
     {
-        return (int) $this->scalar("SELECT COUNT(*) FROM delivery WHERE delivery_status IN ('Pending','In Transit')");
+        return (int) $this->scalar("SELECT COUNT(*) FROM delivery WHERE delivery_status IN ('Pending','For Delivery')");
     }
 
     public function activeEmployees(): int
@@ -45,6 +52,21 @@ class Dashboard extends Model
     public function recentSales(int $limit = 5): array
     {
         return $this->query("SELECT * FROM sales ORDER BY sale_date DESC, sale_id DESC LIMIT {$limit}");
+    }
+
+    public function recentDeliveries(int $limit = 5): array
+    {
+        return $this->query(
+            "SELECT d.*, s.invoice_no, s.customer_name,
+                    CASE
+                        WHEN d.delivery_method = 'Pick up by the customer' THEN d.pickup_date
+                        ELSE d.delivery_date
+                    END AS fulfillment_date
+             FROM delivery d
+             JOIN sales s ON s.sale_id = d.sale_id
+             ORDER BY fulfillment_date DESC, d.delivery_id DESC
+             LIMIT {$limit}"
+        );
     }
 
     public function recentHarvests(int $limit = 5): array

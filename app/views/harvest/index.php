@@ -55,6 +55,7 @@
                     </select>
                 </div>
                 <div class="col-md-6"><label class="form-label">Harvest Date</label><input type="date" name="harvest_date" class="form-control" value="<?= e($h['harvest_date']) ?>" required></div>
+                <div class="col-12"><label class="form-label">Finished Product Name</label><input type="text" name="product_name" class="form-control" list="harvestProductListEdit<?= $h['harvest_id'] ?>" value="<?= e($h['product_name'] ?: $h['mushroom_variety']) ?>" required><datalist id="harvestProductListEdit<?= $h['harvest_id'] ?>"><?php foreach ($finishedProducts as $fp): ?><option value="<?= e($fp['product_name']) ?>"></option><?php endforeach; ?></datalist></div>
                 <div class="col-md-6"><label class="form-label">Weight (kg)</label><input type="number" step="0.01" min="0" name="weight_kg" class="form-control" value="<?= e($h['weight_kg']) ?>" required></div>
                 <div class="col-md-6">
                     <label class="form-label">Grade</label>
@@ -94,12 +95,13 @@
                     <select name="production_id" class="form-select" required>
                         <option value="">Select batch…</option>
                         <?php foreach ($batches as $b): ?>
-                            <option value="<?= $b['production_id'] ?>"><?= e($b['batch_code'].' — '.$b['mushroom_variety']) ?></option>
+                            <option value="<?= $b['production_id'] ?>"><?= e($b['batch_code'].' — '.$b['mushroom_variety'].' ('.$b['status'].')') ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <?php if (empty($batches)): ?><div class="form-text text-warning">No batches in Fruiting/Harvesting status. Update a batch's status first.</div><?php endif; ?>
+                    <?php if (empty($batches)): ?><div class="form-text text-warning">No production batches available. Add a batch in Production first.</div><?php endif; ?>
                 </div>
                 <div class="col-md-6"><label class="form-label">Harvest Date</label><input type="date" name="harvest_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
+                <div class="col-12"><label class="form-label">Finished Product Name</label><input type="text" name="product_name" class="form-control" list="harvestProductList" placeholder="Enter or select a product" required><datalist id="harvestProductList"><?php foreach ($finishedProducts as $fp): ?><option value="<?= e($fp['product_name']) ?>"></option><?php endforeach; ?></datalist></div>
                 <div class="col-md-6"><label class="form-label">Weight (kg)</label><input type="number" step="0.01" name="weight_kg" class="form-control" required></div>
                 <div class="col-md-6">
                     <label class="form-label">Grade</label>

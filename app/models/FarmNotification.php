@@ -28,7 +28,7 @@ class FarmNotification extends Model
                     d.updated_at AS occurred_at
              FROM delivery d
              JOIN sales s ON s.sale_id = d.sale_id
-             WHERE d.delivery_status IN ('Pending', 'In Transit')
+             WHERE d.delivery_status IN ('Pending', 'For Delivery')
              ORDER BY occurred_at DESC
              LIMIT 30"
         );

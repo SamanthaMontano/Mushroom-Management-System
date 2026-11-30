@@ -36,9 +36,11 @@ mushroom-system/
 1. **Copy the project.** Place the whole `mushroom-system` folder inside your
    `htdocs` (XAMPP) or `www` folder.
 
-2. **Create the database.** Open phpMyAdmin (or the `mysql` CLI) and import
-   `database/mushroom_db.sql`. This creates the `mushroom_db` database, all
-   tables, and sample/seed data.
+2. **Create the database.** For a fresh installation, open phpMyAdmin (or the
+   `mysql` CLI) and import `database/mushroom_db.sql`. This creates the
+   `mushroom_db` database, tables, and sample/seed data. Back up an existing
+   database before applying schema changes; do not re-import this seed file over
+   a database containing records.
 
 3. **Configure the connection.** Edit `config/database.php` if your MySQL
    username/password differ from the defaults (`root` / empty password).
@@ -60,41 +62,48 @@ mushroom-system/
 
 ## Account access
 - `admin` accounts are **Owners**. Owners can view business and operations
-  dashboards, expenses, reports, and employee accounts.
-- `manager` and `staff` accounts are **Employees**. Employees can use the farm
-  operations, sales, and delivery modules, but cannot open expense reports or
-  employee administration.
+  dashboards and can access farm operations, sales, delivery, expenses, quality
+  and losses, reports, employees, and settings.
+- `manager` and `staff` accounts are **Employees**. Employees can access the
+  Sales and Delivery modules and their account settings. Their dashboard is
+  focused on sales and fulfillment; farm operations, expenses, reports, and
+  employee administration are not available to them.
 - The Owner/Employee choice on the sign-in form is checked against the
   authenticated account; it does not grant access by itself. Owner-only routes
   are also enforced by the server, not just hidden from the navigation.
-- The sign-in page uses a local mushroom cultivation photo at
-  `public/images/mushroom-farm.jpg`, so that image does not need to be fetched
-  from an external host at runtime.
+- The sign-in page uses a responsive split layout, the local mushroom farm photo
+  at `public/images/mushroom-farm.jpg`, and a softly illuminated transparent logo.
 - The transparent farm logo is stored at `public/images/cmd-logo.png` and is
   used in the sign-in page and application navigation.
 
 ## Modules included
 | Module | Functionality |
 |--------|---------------|
-| Dashboard | Shows active production batches, the current month's harvest, sales and expenses, low-stock and pending-delivery counts, active employees, recent activity, sales trends, harvest-by-variety, production status, and upcoming harvests. |
+| Dashboard | Owners see farm operations, harvest, inventory, delivery, employee, and sales metrics, including sales and harvest charts. Employees see sales and delivery metrics and recent business activity that match their sidebar access. |
 | Production | Creates and updates growing batches with batch code, mushroom variety, substrate, bag quantity, inoculation and expected harvest dates, growing location, responsible employee, status, and notes. Status options include Incubation, Fruiting, Harvesting, Completed, and Failed. |
-| Harvest | Records harvest weight and grade (A, B, C, or Reject) for an active production batch. A harvest can identify the employee who harvested it and includes notes. |
-| Processing | Converts a harvest record into Fresh Pack, Dried, Powdered, Marinated, or Other output. It tracks input and output weights, output unit, process date, employee, status (In Progress or Completed), and notes. |
-| Inventory | Stores raw materials and supplies with quantity, unit, reorder level, unit cost, supplier, and restock date. Inventory status is calculated automatically: Out of Stock at zero quantity, Low Stock at or below the reorder level, and In Stock otherwise. |
-| Sales | Creates invoice transactions with customer details, product, quantity, unit, unit price, sale date, seller, and payment status (Paid, Pending, or Partial). The displayed total and report amount are calculated from quantity multiplied by unit price. It also provides printable receipts and automatically generated invoice numbers. |
-| Delivery | Schedules fulfillment for a sale/invoice. Tracks delivery address and date, rider, contact number, delivery fee, status (Pending, In Transit, Delivered, or Cancelled), and notes. |
-| Expenses | Records categorized expenses with an amount, date, description, and the employee who recorded it. Categories include Substrate, Utilities, Labor, Equipment, Transport, Packaging, Rent, and Other. |
-| Employees | Manages staff accounts and employee details, including login username/password, position, role (admin/manager/staff), salary, hire date, and active/inactive status. |
-| Reports | For owners only, provides a date-range summary of sales, expenses, net profit, harvested weight, sales by product, expenses by category, and production/harvest totals. Reports can be printed. |
+| Harvest | Records product name, weight, date, grade (A, B, C, or Reject), production batch, harvester, and notes. The batch selector lists all production batches and shows each batch's status. Accepted harvests add stock to Finished Products; rejected harvests are recorded as rejected products. |
+| Processing | Records processing output (Fresh Pack, Dried, Powdered, Marinated, or Other), input and output weights, output unit, process date, employee, status, and notes. |
+| Inventory | Separates Raw Products / Materials from Finished Products and inventory adjustment history. Stock status is calculated automatically: Out of Stock at zero, Low Stock at or below the reorder level, and In Stock otherwise. Low- and out-of-stock records are prioritized in the lists. |
+| Sales | Creates invoice transactions with customer details, finished product, quantity, price, sale date, seller, and payment status. Totals are calculated from quantity multiplied by unit price; receipts are printable and invoice numbers are generated automatically. A sale deducts finished-product stock and creates a linked fulfillment record. |
+| Delivery | Tracks the two fulfillment methods: **Pick up by the customer** (pick-up date; Pending status) and **Delivered by the owner** (address, delivery date; Pending, For Delivery, or Delivered status). |
+| Expenses | Records categorized expenses with amount, date, description, and recorder. Tabs are provided for Substrate, Utilities, Labor, Equipment, Transport, Packaging, Rent, Other, and any additional category already present in the records. |
+| Quality & Losses | Owners can record rejected products, customer returns, and farm losses. Returns have an inspection status and action; only an Approved return marked Restock is added back to finished inventory. Recorded losses deduct from the selected raw or finished inventory. |
+| Employees | Manages staff accounts and employee details, including username, position, role (admin/manager/staff), salary, hire date, and active/inactive status. |
+| Reports | For owners only, provides a date-range summary of sales, expenses, net profit, rejected quantities, farm losses, harvested weight, sales by product, expenses by category, and production/harvest totals. Reports can be printed. |
 | Settings | Lets the signed-in account review its details and change its password. |
 
 ## Interface features
 - The application has a collapsible navigation sidebar, page and current-list search,
   and a responsive layout shared across modules.
+- Translucent green glass-style surfaces are used throughout the dashboards and
+  application panels.
 - Light and dark themes apply across the application and are saved in the current
-  browser.
+  browser. Owner dashboard charts have a subtle neon glow in dark mode; light-mode
+  chart colors remain unchanged.
+- Delivery, inventory, quality, and expense screens use tabs to organize related
+  records.
 - The notification menu surfaces current low/out-of-stock inventory, harvests due in
-  the next seven days, and pending or in-transit deliveries. Read status and notification
+  the next seven days, and pending or for-delivery transactions. Read status and notification
   history are stored per account in that browser; alerts are based on current database
   conditions rather than fabricated sample activity.
 
@@ -102,32 +111,27 @@ mushroom-system/
 
 Changes made in one module are reflected in related screens and calculations:
 
-- **Editing a sale** recalculates `total_amount` as `quantity × unit_price`. The updated
-  `total_amount`, sale date, and product name immediately affect Dashboard monthly sales,
-  the six-month sales chart, recent sales, date-range Reports, sales-by-product totals,
-  and net profit (`sales - expenses`). Changing the payment status updates the sales record
-  but does not exclude the sale from sales totals.
-- **Deleting a sale** removes the sale and automatically deletes its delivery records
-  through the database relationship. It also removes that sale from sales Dashboard totals,
-  recent sales, and Reports.
-- **Recording or editing a sale does not automatically reduce Inventory stock.** Sales
-  and Inventory are currently separate records; inventory quantities must be maintained
-  manually in the Inventory module.
+- **Recording a sale** recalculates `total_amount` as `quantity × unit_price`, deducts
+  the sold quantity from Finished Products, records an inventory adjustment, and creates
+  a linked delivery/fulfillment record. Editing a sale reverses the prior stock change
+  before applying the updated sale; deleting a sale restores its stock and removes its
+  linked delivery record.
 - **Editing an inventory quantity or reorder level** recalculates the item's stock status
   and updates low-stock counts and low-stock alerts on the Dashboard.
-- **Adding or editing a harvest** allows the production batch, harvest date, weight,
-  grade, harvested-by employee, and notes to be changed. These edits update harvest totals and harvest-by-variety records
-  on the Dashboard and date-range harvest totals on Reports. Deleting a harvest also
-  deletes processing records linked to that harvest.
+- **Recording a harvest** adds accepted product quantity to Finished Products and records
+  an inventory adjustment. A Reject grade is recorded in Rejected Products instead. Harvest
+  dates and quantities update Dashboard and Reports totals.
+- **Recording a customer return** does not increase stock by default. Only returns that
+  have an Approved inspection and the Restock action are added to Finished Products.
+- **Recording a farm loss** deducts the quantity from the selected Raw or Finished
+  inventory item and records an inventory adjustment.
 - **Adding or editing a processing record** updates recent processing activity on the
   Dashboard and production details linked through the harvest record.
 - **Changing a production batch** updates batch status counts, active-batch counts,
-  upcoming harvest lists, and the production summary in Reports. Deleting a production
-  batch automatically deletes its linked harvest records and their linked processing
-  records.
-- **Updating a delivery status** changes pending/in-transit delivery counts on the
-  Dashboard. Marking a delivery as Delivered or Cancelled removes it from the pending
-  delivery count.
+  upcoming harvest lists, and the production summary in Reports.
+- **Updating a delivery status** changes pending-delivery counts on the Dashboard.
+  Owner deliveries can be Pending, For Delivery, or Delivered; customer pick-ups have
+  Pending status.
 - **Editing or deleting an expense** updates the Dashboard's current-month expense
   amount, expense category totals, and net profit in Reports.
 - **Changing an employee** updates employee names shown beside linked production,
@@ -140,16 +144,14 @@ Changes made in one module are reflected in related screens and calculations:
 - **Routing:** `public/index.php?url=controller/action/param` (rewritten by
   `.htaccess` to clean URLs like `/production/store`). See `app/core/App.php`.
 - **Auth:** session-based; `Controller::requireAuth()` guards every
-  controller except `AuthController`. Owner-only expenses, reports, and
-  employee administration use server-side role guards.
-- **Security:** all queries use PDO prepared statements; passwords are
-  hashed with `password_hash()`/`bcrypt`; output is escaped via the `e()`
-  helper; a CSRF token helper (`csrfToken()`/`verifyCsrf()`) is included in
-  `helpers.php` and wired into the session — add `csrfField()` to any new
-  forms you create and call `verifyCsrf()` in the matching controller action.
-- **CRUD pattern:** each module's `index()` lists records and renders "Add"
-  and "Edit" as Bootstrap modals on the same page (no separate create/edit
-  pages), posting to `store()` / `update($id)` / `delete($id)`.
+  controller except `AuthController`. Owner-only farm operations, expenses,
+  reports, quality and losses, and employee administration are enforced
+  server-side as well as hidden from employee navigation.
+- **Database:** MySQL/MariaDB accessed through PDO. Database connection settings
+  are in `config/database.php`; the schema is in `database/mushroom_db.sql`.
+- **Rendering:** HTML output is escaped with the `e()` helper. Modules follow
+  the existing MVC conventions in `app/core/`, `app/controllers/`,
+  `app/models/`, and `app/views/`.
 
 ## Extending it
 To add a new module (say, "Customers"):

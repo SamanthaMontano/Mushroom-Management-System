@@ -12,6 +12,6 @@
     window.cmdBaseUrl = <?= json_encode(BASE_URL, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
     if (window.lucide) window.lucide.createIcons();
 </script>
-<script src="<?= BASE_URL ?>/js/app.js"></script>
+<script src="<?= BASE_URL ?>/js/app.js?v=20261129-2224"></script>
 </body>
 </html>
