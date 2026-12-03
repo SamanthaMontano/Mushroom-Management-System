@@ -9,6 +9,7 @@ class SalesController extends Controller
             'employees' => $this->model('Employee')->activeEmployees(),
             'nextInvoice' => $this->model('Sale')->generateInvoiceNo(),
             'finishedProducts' => $this->model('Inventory')->allFinished(),
+            'salesFinancialOverview' => $this->model('Sale')->financialOverview(),
         ];
         $this->view('sales/index', $data);
     }
@@ -64,7 +65,7 @@ class SalesController extends Controller
                     'method' => $method, 'address' => $this->input('delivery_address') ?: null,
                     'pickup' => $this->input('pickup_date') ?: null, 'delivery' => $this->input('delivery_date') ?: null,
                     'fulfillment' => $method === 'Pick up by the customer' ? 'Pending' : $this->input('owner_status', 'Pending'),
-                    'sold_by' => $this->input('sold_by') ?: null,
+                    'sold_by' => $this->isOwner() ? ($this->input('sold_by') ?: null) : (int) ($_SESSION['employee_id'] ?? 0),
                 ]);
                 $saleId = (int) $db->lastInsertId();
                 $db->prepare(
@@ -121,6 +122,9 @@ class SalesController extends Controller
                     ->execute(['q' => $next, 's' => $status, 'id' => $fpRow['finished_id']]);
                 $method = $this->input('delivery_method', $oldRow['delivery_method'] ?? 'Pick up by the customer');
                 $fulfillment = $method === 'Pick up by the customer' ? 'Pending' : $this->input('owner_status', 'Pending');
+                $sellerId = $this->isOwner()
+                    ? ($this->input('sold_by') ?: null)
+                    : $oldRow['sold_by'];
                 $db->prepare(
                     "UPDATE sales SET customer_name=:customer,customer_contact=:contact,product_name=:product,quantity=:quantity,unit=:unit,unit_price=:price,total_amount=:total,sale_date=:sale_date,payment_status=:payment,delivery_method=:method,delivery_address=:address,pickup_date=:pickup,delivery_date=:delivery,fulfillment_status=:fulfillment,sold_by=:sold_by WHERE sale_id=:id"
                 )->execute([
@@ -130,7 +134,7 @@ class SalesController extends Controller
                     'payment' => $this->input('payment_status'), 'method' => $method,
                     'address' => $this->input('delivery_address') ?: null, 'pickup' => $this->input('pickup_date') ?: null,
                     'delivery' => $this->input('delivery_date') ?: null, 'fulfillment' => $fulfillment,
-                    'sold_by' => $this->input('sold_by') ?: null, 'id' => (int) $id,
+                    'sold_by' => $sellerId, 'id' => (int) $id,
                 ]);
                 $db->prepare("UPDATE delivery SET delivery_method=:method,pickup_date=:pickup,delivery_address=:address,delivery_date=:date,delivery_status=:status WHERE sale_id=:sale")
                     ->execute([

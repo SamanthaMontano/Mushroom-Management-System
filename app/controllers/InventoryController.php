@@ -1,24 +1,25 @@
 <?php
 class InventoryController extends Controller
 {
-    public function __construct()
-    {
-        parent::__construct();
-        $this->requireOwner();
-    }
     public function index()
     {
         $data = [
             'pageTitle' => 'Inventory',
+            'isOwner'   => $this->isOwner(),
             'items'     => $this->model('Inventory')->allRaw(),
             'finished'  => $this->model('Inventory')->allFinished(),
             'adjustments' => $this->model('Inventory')->allAdjustments(),
+            'sales'     => $this->model('Sale')->allWithSeller(),
+            'deliveries'=> $this->model('Delivery')->allWithSale(),
+            'salesFinancialOverview' => $this->model('Sale')->financialOverview(),
+            'productSalesOverview' => $this->model('Sale')->productSalesOverview(),
         ];
         $this->view('inventory/index', $data);
     }
 
     public function store()
     {
+        $this->requireOwner();
         if ($this->isPost()) {
             $qty = (float) $this->input('quantity', 0);
             $reorder = (float) $this->input('reorder_level', 0);
@@ -41,6 +42,7 @@ class InventoryController extends Controller
 
     public function update($id)
     {
+        $this->requireOwner();
         if ($this->isPost()) {
             $qty = (float) $this->input('quantity', 0);
             $reorder = (float) $this->input('reorder_level', 0);
@@ -63,6 +65,7 @@ class InventoryController extends Controller
 
     public function delete($id)
     {
+        $this->requireOwner();
         if ($this->isPost()) {
             $this->model('Inventory')->delete($id);
             $this->setFlash('success', 'Inventory item deleted.');
@@ -72,6 +75,7 @@ class InventoryController extends Controller
 
     public function finishedUpdate($id)
     {
+        $this->requireOwner();
         if ($this->isPost()) {
             $qty = (float) $this->input('quantity', 0);
             $reorder = (float) $this->input('reorder_level', 0);
@@ -91,6 +95,7 @@ class InventoryController extends Controller
 
     public function finishedDelete($id)
     {
+        $this->requireOwner();
         if ($this->isPost()) {
             Database::getConnection()->prepare("DELETE FROM finished_products WHERE finished_id=:id")
                 ->execute(['id' => (int) $id]);

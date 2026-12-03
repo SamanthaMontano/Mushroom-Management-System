@@ -140,6 +140,7 @@ body {
     background: #e9eee8;
 }
 .login-layout {
+    isolation: isolate;
     display: grid;
     grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
     width: min(1180px, 100%);
@@ -1648,6 +1649,367 @@ body {
 }
 [data-theme="dark"] .login-body { color-scheme: dark; }
 
+/* Premium full-screen login treatment; all selectors are login-page scoped. */
+.login-body {
+    display: block;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #10251c;
+}
+.login-body::before,
+.login-body::after { display: none; }
+.login-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 470px);
+    align-items: center;
+    gap: clamp(32px, 6vw, 100px);
+    width: 100%;
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(30px, 6vw, 88px);
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+.login-visual {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    min-height: 100%;
+    background: #10251c;
+}
+.login-visual-shade { z-index: 0; }
+.login-visual-content { position: relative; z-index: 1; }
+.login-farm-image {
+    object-position: center 54%;
+    filter: saturate(.9) brightness(.88);
+    transform: scale(1.015);
+}
+.login-visual-shade {
+    background:
+        linear-gradient(90deg, rgba(7, 29, 21, .38) 0%, rgba(7, 29, 21, .20) 48%, rgba(7, 29, 21, .40) 100%),
+        linear-gradient(180deg, rgba(9, 33, 24, .10), rgba(8, 29, 24, .28));
+}
+.login-visual-content {
+    min-height: 100vh;
+    padding: clamp(30px, 5vw, 72px);
+}
+.login-visual-brand { gap: 14px; }
+.login-logo-frame { flex-basis: 145px; width: 145px; }
+.login-visual-copy {
+    max-width: 570px;
+    margin-bottom: clamp(20px, 7vh, 78px);
+}
+.login-eyebrow {
+    border-color: rgba(226, 246, 232, .26);
+    background: rgba(16, 54, 39, .38);
+    color: #e0f0e2;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.login-visual-copy h1 {
+    max-width: 560px;
+    font-size: clamp(40px, 5.2vw, 68px);
+    color: #fff;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .52);
+}
+.login-visual-copy p { color: rgba(250, 253, 250, .96); font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.68); }
+.login-photo-credit { color: rgba(250, 253, 250, .86); text-shadow: 0 1px 7px rgba(0,0,0,.72); }
+.login-panel {
+    z-index: 2;
+    grid-column: 2;
+    justify-self: end;
+    width: 100%;
+    padding: clamp(30px, 4vw, 48px);
+    border: 1px solid rgba(221, 246, 228, .24);
+    border-radius: 25px;
+    background: linear-gradient(150deg, rgba(14, 48, 37, .82), rgba(12, 38, 34, .77));
+    box-shadow: 0 28px 80px rgba(3, 18, 14, .40), inset 0 1px rgba(255,255,255,.12);
+    color: #f0f7f1;
+    backdrop-filter: blur(26px) saturate(135%);
+    -webkit-backdrop-filter: blur(26px) saturate(135%);
+}
+.login-form-wrap { max-width: 390px; }
+.login-form-kicker { color: #a7d8b2; }
+.login-form-heading h2 { color: #f2f7f3; font-size: 30px; }
+.login-form-heading p,
+.login-role-fieldset legend,
+.login-panel .form-label { color: rgba(229, 241, 232, .78); }
+.login-role-content {
+    border-color: rgba(213, 237, 219, .20);
+    background: rgba(232, 247, 235, .08);
+    box-shadow: inset 0 1px rgba(255,255,255,.06);
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.login-role-content:hover { border-color: rgba(167, 216, 178, .56); transform: translateY(-1px); }
+.login-role-icon {
+    border-color: rgba(177, 220, 187, .18);
+    background: rgba(128, 180, 140, .15);
+    color: #c1e8c9;
+}
+.login-role-text strong { color: #f0f7f1; }
+.login-role-text small { color: rgba(229, 241, 232, .66); }
+.login-role-check { color: #a7e4b4; }
+.login-role-option > input:checked + .login-role-content {
+    border-color: rgba(167, 228, 180, .78);
+    background: rgba(83, 145, 96, .24);
+    box-shadow: 0 0 0 3px rgba(130, 206, 145, .10), inset 0 1px rgba(255,255,255,.08);
+}
+.login-role-option > input:focus-visible + .login-role-content {
+    outline-color: rgba(167, 228, 180, .62);
+}
+.login-panel .form-control,
+.login-password-toggle {
+    border-color: rgba(215, 236, 220, .22);
+    background-color: rgba(8, 30, 25, .48);
+    color: #f2f7f3;
+}
+.login-panel .form-control::placeholder { color: rgba(222, 235, 225, .48); }
+.login-password-toggle { color: #c0d8c5; }
+.login-password-toggle:hover,
+.login-password-toggle:focus {
+    background: rgba(88, 143, 98, .28);
+    color: #fff;
+}
+.login-panel .form-control:focus,
+.login-password-group:focus-within .login-password-toggle {
+    border-color: #9cdaad;
+    background-color: rgba(8, 30, 25, .68);
+    box-shadow: 0 0 0 .2rem rgba(132, 207, 147, .14);
+}
+.login-submit {
+    border: 1px solid rgba(191, 239, 199, .22);
+    background: linear-gradient(135deg, #3e9b59, #237443);
+    box-shadow: 0 10px 24px rgba(2, 20, 12, .26), inset 0 1px rgba(255,255,255,.14);
+    color: #fff;
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.login-submit:hover {
+    background: linear-gradient(135deg, #4aaa65, #2b8250);
+    box-shadow: 0 14px 28px rgba(2, 20, 12, .32), 0 0 22px rgba(98, 210, 124, .18);
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+}
+.login-access-note {
+    border-color: rgba(213, 237, 219, .16);
+    background: rgba(226, 245, 231, .07);
+    color: rgba(229, 241, 232, .72);
+}
+.login-access-note i { color: #a7d8b2; }
+.login-hint { color: rgba(229, 241, 232, .58); }
+[data-theme="light"] .login-body { color-scheme: dark; }
+[data-theme="dark"] .login-body { color-scheme: dark; }
+@media (max-width: 767.98px) {
+    .login-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+        gap: 28px;
+        padding: 28px;
+    }
+    .login-visual-content { padding: 30px; }
+    .login-logo-frame { flex-basis: 120px; width: 120px; }
+    .login-visual-copy h1 { font-size: clamp(34px, 5vw, 48px); }
+    .login-panel { padding: 30px 26px; border-radius: 22px; }
+}
+@media (max-width: 575.98px) {
+    .login-body {
+        display: grid;
+        min-height: 100svh;
+        padding: 18px;
+        background: #10251c;
+    }
+    .login-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        min-height: 100svh;
+        gap: 0;
+        padding: 0;
+    }
+    .login-visual-content {
+        min-height: 100svh;
+        padding: 27px 24px;
+    }
+    .login-visual-brand { gap: 9px; }
+    .login-logo-frame { flex-basis: 104px; width: 104px; }
+    .login-visual-copy { display: none; }
+    .login-photo-credit { display: none; }
+    .login-panel {
+        position: relative;
+        z-index: 2;
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+        justify-self: center;
+        width: 100%;
+        max-width: 440px;
+        margin: 70px 0 0;
+        padding: 28px 22px 24px;
+        border-radius: 22px;
+    }
+    .login-form-heading { margin-bottom: 23px; }
+    .login-form-heading h2 { font-size: 25px; }
+    .login-role-content { min-height: 65px; padding: 9px; }
+    .login-access-note { margin-top: 17px; }
+}
+@media (max-width: 360px) {
+    .login-body { padding: 12px; }
+    .login-panel { padding: 24px 17px 20px; }
+    .login-role-options { gap: 7px; }
+    .login-role-content { gap: 7px; padding: 7px; }
+    .login-role-icon { flex-basis: 29px; height: 29px; }
+}
+@media (max-width: 575.98px) {
+    .login-body { overflow-x: hidden; overflow-y: auto; }
+}
+@media (min-width: 576px) and (max-height: 760px) {
+    .login-layout { padding-top: 18px; padding-bottom: 18px; }
+    .login-visual-content { padding-top: 22px; padding-bottom: 22px; }
+    .login-panel { padding: 22px clamp(24px, 3vw, 36px); }
+    .login-form-heading { margin-bottom: 18px; }
+    .login-form-heading h2 { font-size: 26px; }
+    .login-role-fieldset { margin-bottom: 14px; }
+    .login-role-content { min-height: 58px; padding: 8px; }
+    .login-panel .form-control,
+    .login-password-toggle { min-height: 40px; }
+    .login-panel form .mb-3 { margin-bottom: 12px !important; }
+    .login-panel form .mb-4 { margin-bottom: 14px !important; }
+    .login-access-note { margin-top: 14px; padding: 8px 10px; }
+    .login-hint { margin-top: 12px; }
+}
+
+.weather-advisory-card {
+    padding: 20px 22px;
+    overflow: hidden;
+}
+.weather-heading { margin-bottom: 8px; }
+.weather-heading h6 { gap: 9px; }
+.weather-heading-icon {
+    display: inline-grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid rgba(89, 134, 99, .20);
+    border-radius: 9px;
+    background: rgba(224, 239, 227, .72);
+    color: #28623d;
+}
+.weather-heading-icon svg { width: 16px; height: 16px; }
+.weather-location,
+.weather-status { color: var(--cmd-muted); font-size: 10px; }
+.weather-location { display: block; margin: 3px 0 0 39px; }
+.weather-status { min-height: 16px; margin: 0 0 10px; }
+.weather-refresh { display: inline-flex; align-items: center; gap: 6px; }
+.weather-refresh svg { width: 14px; height: 14px; }
+.weather-refresh.is-loading svg { animation: weather-spin .9s linear infinite; }
+@keyframes weather-spin { to { transform: rotate(360deg); } }
+.weather-overview {
+    display: grid;
+    grid-template-columns: minmax(155px, .85fr) minmax(220px, 1.3fr) minmax(175px, .95fr);
+    gap: 11px;
+}
+.weather-current,
+.weather-facts,
+.weather-forecast {
+    min-width: 0;
+    min-height: 104px;
+    border: 1px solid rgba(127, 161, 133, .18);
+    border-radius: 12px;
+    background: rgba(244, 249, 245, .58);
+}
+.weather-current { display: flex; align-items: center; gap: 12px; padding: 14px; }
+.weather-current-icon {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    place-items: center;
+    border-radius: 13px;
+    background: rgba(224, 239, 227, .88);
+    color: #34764a;
+}
+.weather-current-icon svg { width: 25px; height: 25px; }
+.weather-temperature { display: flex; align-items: flex-start; gap: 2px; color: var(--cmd-text); }
+.weather-temperature strong { font-size: 29px; font-weight: 650; letter-spacing: -.05em; line-height: 1; }
+.weather-temperature span { margin-top: 2px; color: var(--cmd-muted); font-size: 11px; }
+.weather-condition { margin-top: 6px; color: var(--cmd-muted); font-size: 10px; }
+.weather-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; padding: 10px 7px; }
+.weather-facts > div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+.weather-facts > div + div { border-left: 1px solid rgba(127, 161, 133, .18); }
+.weather-facts svg { width: 16px; height: 16px; color: #47865a; }
+.weather-facts span { color: var(--cmd-muted); font-size: 9px; }
+.weather-facts strong { color: var(--cmd-text); font-size: 11px; font-weight: 650; }
+.weather-forecast { padding: 12px 14px; }
+.weather-forecast-title { margin-bottom: 6px; color: var(--cmd-muted); font-size: 9px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.weather-forecast-condition { display: flex; align-items: center; gap: 6px; color: var(--cmd-text); font-size: 10px; }
+.weather-forecast-condition svg { width: 15px; height: 15px; color: #47865a; }
+.weather-forecast-range { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: var(--cmd-text); font-size: 15px; font-weight: 650; }
+.weather-range-divider { width: 20px; height: 1px; background: var(--cmd-muted); opacity: .5; }
+.weather-forecast-caption { color: var(--cmd-muted); font-size: 9px; }
+.weather-advisory {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(104, 151, 112, .20);
+    border-left: 3px solid #60966b;
+    border-radius: 10px;
+    background: rgba(238, 246, 239, .52);
+}
+.weather-advisory-title { display: flex; align-items: center; gap: 7px; color: var(--cmd-text); font-size: 11px; }
+.weather-advisory-title svg { width: 15px; height: 15px; color: #438054; }
+.weather-advisory-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.weather-advisory-columns > div { min-width: 0; }
+.weather-advisory-columns h6 { margin: 0 0 4px; color: var(--cmd-muted); font-size: 9px; font-weight: 650; }
+.weather-advisory-columns ul { margin: 0; padding-left: 14px; color: var(--cmd-text); font-size: 9px; line-height: 1.5; }
+.weather-advisory-columns li + li { margin-top: 3px; }
+.weather-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; color: var(--cmd-muted); font-size: 9px; }
+.weather-note svg { width: 13px; height: 13px; flex: 0 0 13px; }
+.weather-footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; color: var(--cmd-muted); font-size: 9px; }
+.weather-footer a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.weather-is-stale .weather-status { color: #996b23; }
+[data-theme="dark"] .weather-heading-icon {
+    border-color: rgba(119, 158, 127, .30);
+    background: rgba(55, 81, 61, .72);
+    color: #b6d9bd;
+}
+[data-theme="dark"] .weather-current,
+[data-theme="dark"] .weather-facts,
+[data-theme="dark"] .weather-forecast {
+    border-color: rgba(119, 158, 127, .24);
+    background: rgba(27, 44, 33, .38);
+}
+[data-theme="dark"] .weather-current-icon { background: rgba(67, 102, 72, .46); color: #b7dfc0; }
+[data-theme="dark"] .weather-facts > div + div { border-left-color: rgba(119, 158, 127, .24); }
+[data-theme="dark"] .weather-facts svg,
+[data-theme="dark"] .weather-forecast-condition svg,
+[data-theme="dark"] .weather-advisory-title svg { color: #a7d4b0; }
+[data-theme="dark"] .weather-advisory {
+    border-color: rgba(119, 158, 127, .24);
+    border-left-color: #77aa81;
+    background: rgba(36, 57, 42, .48);
+}
+[data-theme="dark"] .weather-is-stale .weather-status { color: #e4c27a; }
+@media (max-width: 767.98px) {
+    .weather-advisory-card { padding: 17px; }
+    .weather-overview { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+    .weather-current { grid-row: span 1; }
+    .weather-forecast { grid-column: 1 / -1; min-height: 0; }
+}
+@media (max-width: 575.98px) {
+    .weather-overview { grid-template-columns: minmax(0, 1fr); }
+    .weather-current,
+    .weather-facts,
+    .weather-forecast { min-height: 88px; }
+    .weather-facts { min-height: 82px; }
+    .weather-forecast { grid-column: auto; }
+    .weather-advisory-columns { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .weather-footer { flex-direction: column; gap: 4px; }
+}
+
 @media print {
     @page { margin: 12mm; }
     .sidebar, .topbar, .app-footer, .page-header .btn, .btn, .sidebar-backdrop, .receipt-toolbar { display: none !important; }
@@ -1658,4 +2020,1141 @@ body {
     .content { max-width: none; padding: 0; }
     .card-panel, .stat-card { box-shadow: none; break-inside: avoid; }
     body { background: #fff; }
+}
+
+.main-area .dashboard-welcome--owner {
+    min-height: 224px;
+    margin-bottom: 22px;
+    isolation: isolate;
+    border: 1px solid rgba(226, 242, 228, .34) !important;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #123824 0%, #194a31 100%) !important;
+    box-shadow: 0 22px 52px rgba(13, 49, 30, .24), inset 0 1px rgba(255,255,255,.16) !important;
+    backdrop-filter: blur(18px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+    transition: transform .24s ease, box-shadow .24s ease;
+}
+.dashboard-welcome--owner .dashboard-welcome-image {
+    z-index: 0;
+    width: 70%;
+    object-position: 64% 58%;
+    filter: saturate(.94) brightness(.9);
+    transform: none;
+    transition: filter .35s ease, transform .55s ease;
+}
+.dashboard-welcome--owner::after {
+    z-index: 1;
+    background:
+        linear-gradient(90deg, rgba(13, 43, 30, .99) 0%, rgba(15, 49, 33, .95) 33%, rgba(16, 51, 35, .68) 56%, rgba(11, 40, 29, .10) 100%),
+        linear-gradient(0deg, rgba(8, 34, 24, .38), transparent 58%);
+}
+.dashboard-welcome--owner .dashboard-welcome-decoration {
+    position: absolute;
+    z-index: 2;
+    right: 34px;
+    bottom: 13px;
+    width: 136px;
+    height: 72px;
+    color: rgba(224, 242, 222, .30);
+    pointer-events: none;
+}
+.dashboard-welcome-decoration svg {
+    position: absolute;
+    width: 58px;
+    height: 58px;
+    stroke-width: 1.25;
+}
+.dashboard-welcome-decoration svg:first-child {
+    right: 48px;
+    bottom: -7px;
+    transform: rotate(-27deg);
+}
+.dashboard-welcome-decoration svg:last-child {
+    right: 3px;
+    bottom: -15px;
+    width: 48px;
+    height: 48px;
+    transform: rotate(27deg) scaleX(-1);
+}
+.dashboard-welcome--owner .dashboard-welcome-content {
+    z-index: 3;
+    flex: 0 1 66%;
+    width: 66%;
+    max-width: 700px;
+    padding: 34px 40px;
+}
+.dashboard-welcome--owner .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #c5dfc8;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .15em;
+}
+.dashboard-welcome--owner .eyebrow svg {
+    width: 15px;
+    height: 15px;
+    color: #aed5b2;
+    stroke-width: 1.8;
+}
+.dashboard-welcome--owner h2 {
+    margin: 13px 0 8px;
+    color: #fbfdf9;
+    font-size: clamp(29px, 3.2vw, 37px);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1.12;
+    text-shadow: 0 2px 18px rgba(4, 25, 16, .20);
+}
+.dashboard-welcome--owner p {
+    max-width: 500px;
+    color: rgba(239, 247, 239, .84);
+    font-size: 13px;
+    line-height: 1.55;
+}
+.dashboard-welcome--owner .welcome-date {
+    gap: 8px;
+    margin-top: 17px;
+    color: #d7e8d8;
+    font-size: 10px;
+    letter-spacing: .015em;
+}
+.dashboard-welcome--owner .welcome-date i {
+    color: #b7d9bb;
+    font-size: 13px;
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+    .main-area .dashboard-welcome--owner { min-height: 210px; }
+    .dashboard-welcome--owner .dashboard-welcome-image { width: 74%; object-position: 66% 58%; }
+    .dashboard-welcome--owner .dashboard-welcome-content { flex-basis: 70%; width: 70%; padding: 30px 32px; }
+    .dashboard-welcome--owner h2 { font-size: clamp(27px, 3.5vw, 33px); }
+}
+@media (max-width: 767.98px) {
+    .main-area .dashboard-welcome--owner { min-height: 204px; }
+    .dashboard-welcome--owner .dashboard-welcome-image { width: 82%; object-position: 68% 58%; }
+    .dashboard-welcome--owner .dashboard-welcome-content { flex-basis: 76%; width: 76%; padding: 27px 25px; }
+    .dashboard-welcome--owner h2 { font-size: clamp(26px, 4vw, 32px); }
+    .dashboard-welcome--owner .dashboard-welcome-decoration { right: 20px; }
+}
+@media (max-width: 575.98px) {
+    .main-area .dashboard-welcome--owner {
+        min-height: 220px;
+        align-items: flex-end;
+        border-radius: 18px;
+    }
+    .dashboard-welcome--owner .dashboard-welcome-image {
+        width: 100%;
+        object-position: 68% 58%;
+        filter: saturate(.9) brightness(.78);
+    }
+    .dashboard-welcome--owner::after {
+        background:
+            linear-gradient(90deg, rgba(12, 41, 28, .96) 0%, rgba(14, 46, 31, .84) 55%, rgba(12, 42, 30, .42) 100%),
+            linear-gradient(0deg, rgba(8, 33, 24, .72), rgba(8, 33, 24, .08) 80%);
+    }
+    .dashboard-welcome--owner .dashboard-welcome-content {
+        flex-basis: 100%;
+        width: 100%;
+        max-width: none;
+        padding: 24px 22px;
+    }
+    .dashboard-welcome--owner .eyebrow { font-size: 9px; }
+    .dashboard-welcome--owner h2 { margin: 11px 0 7px; font-size: clamp(25px, 7vw, 30px); }
+    .dashboard-welcome--owner p { max-width: 92%; font-size: 12px; }
+    .dashboard-welcome--owner .welcome-date { margin-top: 14px; }
+    .dashboard-welcome--owner .dashboard-welcome-decoration { right: 12px; bottom: 8px; opacity: .7; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .dashboard-welcome--owner { animation: owner-welcome-in .55s ease-out both; }
+}
+@keyframes owner-welcome-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .dashboard-welcome--owner:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 26px 58px rgba(13, 49, 30, .28), inset 0 1px rgba(255,255,255,.16) !important;
+    }
+    .dashboard-welcome--owner:hover .dashboard-welcome-image {
+        filter: saturate(1) brightness(.94);
+        transform: scale(1.035);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-welcome--owner,
+    .dashboard-welcome--owner .dashboard-welcome-image { animation: none; transition: none; }
+}
+
+.app-shell:has(.dashboard-welcome) .sidebar {
+    border-right: 1px solid rgba(126, 174, 133, .18);
+    background:
+        radial-gradient(ellipse at 18% 0%, rgba(84, 146, 91, .22), transparent 34%),
+        linear-gradient(165deg, #10271a 0%, #0c2015 58%, #091a11 100%);
+    box-shadow: 14px 0 40px rgba(11, 34, 19, .12);
+}
+.app-shell:has(.dashboard-welcome) .sidebar-brand {
+    border-color: rgba(179, 216, 182, .16);
+    background: linear-gradient(145deg, rgba(224, 242, 225, .075), rgba(224, 242, 225, .025));
+    box-shadow: inset 0 1px rgba(255,255,255,.045), 0 8px 22px rgba(0,0,0,.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.app-shell:has(.dashboard-welcome) .sidebar-section-title { color: #97b39b; }
+.app-shell:has(.dashboard-welcome) .sidebar-nav a {
+    border: 1px solid transparent;
+    color: #cfdbd0;
+}
+.app-shell:has(.dashboard-welcome) .sidebar-nav a:hover {
+    border-color: rgba(176, 213, 179, .10);
+    background: rgba(209, 236, 210, .075);
+    color: #f3f8f2;
+}
+.app-shell:has(.dashboard-welcome) .sidebar-nav a.active {
+    border-color: rgba(174, 226, 174, .18);
+    background: linear-gradient(110deg, rgba(79, 151, 83, .34), rgba(53, 108, 61, .22));
+    box-shadow: inset 0 1px rgba(255,255,255,.07), 0 6px 20px rgba(4, 25, 12, .14);
+    color: #f5fbf2;
+}
+.app-shell:has(.dashboard-welcome) .sidebar-nav a.active::before {
+    background: linear-gradient(180deg, #b3f087, #6ed68d);
+    box-shadow: 0 0 12px rgba(133, 231, 141, .42);
+}
+.app-shell:has(.dashboard-welcome) .sidebar-nav .icon {
+    border: 1px solid rgba(174, 211, 176, .08);
+    background: rgba(222, 241, 222, .055);
+    color: #b9d1bb;
+}
+.app-shell:has(.dashboard-welcome) .sidebar-nav a.active .icon {
+    border-color: rgba(181, 232, 179, .16);
+    background: rgba(116, 188, 104, .18);
+    color: #c6f3a5;
+}
+.app-shell:has(.dashboard-welcome) .main-area .topbar {
+    border-bottom-color: rgba(125, 163, 130, .18);
+    background: rgba(246, 249, 246, .78);
+    box-shadow: 0 6px 24px rgba(36, 76, 46, .035);
+    backdrop-filter: blur(22px) saturate(135%);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+.app-shell:has(.dashboard-welcome) .topbar-title h5 { color: var(--cmd-text); }
+.app-shell:has(.dashboard-welcome) .topbar-kicker { color: var(--cmd-muted); }
+.app-shell:has(.dashboard-welcome) .topbar-search {
+    border-color: rgba(151, 183, 155, .34);
+    background: rgba(250, 252, 249, .78);
+    box-shadow: inset 0 1px rgba(255,255,255,.78), 0 5px 16px rgba(37, 84, 51, .045);
+}
+.app-shell:has(.dashboard-welcome) .header-icon-btn {
+    border-color: transparent;
+    color: var(--cmd-muted);
+}
+.app-shell:has(.dashboard-welcome) .header-icon-btn:hover {
+    border-color: rgba(135, 177, 139, .22);
+    background: rgba(227, 240, 228, .70);
+    color: var(--cmd-primary);
+}
+.app-shell:has(.dashboard-welcome) .topbar .user-avatar {
+    border-color: rgba(115, 177, 119, .34);
+    background: linear-gradient(145deg, #e2f1e2, #cfe5d0);
+    box-shadow: 0 3px 12px rgba(42, 102, 52, .12);
+}
+.app-shell:has(.dashboard-welcome) .profile-trigger { border-radius: 12px; }
+.app-shell:has(.dashboard-welcome) .profile-trigger:hover { background: rgba(225, 238, 226, .52); }
+.app-shell:has(.dashboard-welcome) .main-area .stat-card,
+.app-shell:has(.dashboard-welcome) .main-area .card-panel,
+.app-shell:has(.dashboard-welcome) .main-area .owner-metrics,
+.app-shell:has(.dashboard-welcome) .main-area .table-responsive {
+    border-color: rgba(159, 190, 161, .46) !important;
+    box-shadow: 0 15px 38px rgba(33, 75, 42, .09), inset 0 1px rgba(255,255,255,.68) !important;
+    backdrop-filter: blur(20px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
+}
+.app-shell:has(.dashboard-welcome) .main-area .stat-card,
+.app-shell:has(.dashboard-welcome) .main-area .card-panel {
+    background: linear-gradient(145deg, rgba(250, 252, 248, .82), rgba(228, 238, 227, .67)) !important;
+}
+.app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    background: linear-gradient(110deg, rgba(240, 247, 239, .84), rgba(220, 234, 220, .78)) !important;
+}
+.app-shell:has(.dashboard-welcome) .main-area .owner-metric + .owner-metric { border-left-color: rgba(146, 178, 149, .38); }
+.app-shell:has(.dashboard-welcome) .main-area .stat-card {
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.app-shell:has(.dashboard-welcome) .main-area .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(133, 179, 137, .62) !important;
+    box-shadow: 0 19px 42px rgba(30, 75, 40, .14), inset 0 1px rgba(255,255,255,.74) !important;
+}
+.app-shell:has(.dashboard-welcome) .main-area .dashboard-chart-panel {
+    border-color: rgba(145, 183, 149, .42) !important;
+}
+
+[data-theme="dark"] body:has(.dashboard-welcome) {
+    background:
+        radial-gradient(ellipse at 80% 6%, rgba(42, 112, 58, .22), transparent 34rem),
+        radial-gradient(ellipse at 26% 82%, rgba(29, 86, 45, .16), transparent 34rem),
+        linear-gradient(135deg, #07120b 0%, #0a190f 48%, #07130b 100%);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) {
+    --cmd-primary: #9bdd92;
+    --cmd-primary-dark: #64bd74;
+    --cmd-primary-soft: rgba(68, 118, 70, .28);
+    --cmd-bg: #09150d;
+    --cmd-surface: rgba(13, 31, 19, .88);
+    --cmd-border: rgba(119, 163, 124, .24);
+    --cmd-muted: #a7b8a8;
+    --cmd-text: #edf4e9;
+    --cmd-row-hover: rgba(125, 177, 126, .12);
+    --cmd-table-head: rgba(20, 43, 26, .92);
+    background:
+        radial-gradient(ellipse at 82% 7%, rgba(39, 101, 51, .17), transparent 32rem),
+        linear-gradient(145deg, #09170e 0%, #0d1d12 52%, #08140c 100%);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar {
+    border-right-color: rgba(130, 179, 136, .20);
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(73, 137, 73, .22), transparent 36%),
+        linear-gradient(165deg, rgba(13, 35, 21, .98), rgba(8, 24, 14, .99));
+    box-shadow: 14px 0 42px rgba(0, 0, 0, .22);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-brand {
+    border-color: rgba(160, 205, 158, .17);
+    background: linear-gradient(145deg, rgba(205, 237, 203, .08), rgba(205, 237, 203, .025));
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-section-title { color: #95b59a; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-nav a { color: #c6d6c8; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-nav a:hover {
+    border-color: rgba(171, 221, 171, .12);
+    background: rgba(172, 221, 169, .09);
+    color: #f2f8ef;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-nav a.active {
+    border-color: rgba(167, 229, 164, .22);
+    background: linear-gradient(110deg, rgba(72, 143, 73, .40), rgba(43, 99, 50, .26));
+    box-shadow: inset 0 1px rgba(255,255,255,.08), 0 7px 22px rgba(0,0,0,.18);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-nav .icon {
+    border-color: rgba(171, 212, 170, .10);
+    background: rgba(203, 234, 202, .065);
+    color: #b6d2b7;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar-nav a.active .icon {
+    border-color: rgba(174, 231, 168, .18);
+    background: rgba(109, 178, 89, .20);
+    color: #c7f5a8;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area {
+    background: linear-gradient(145deg, rgba(8, 20, 12, .34), rgba(13, 29, 17, .18));
+    color: var(--cmd-text);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .topbar {
+    border-bottom-color: rgba(123, 164, 128, .18);
+    background: rgba(7, 19, 11, .76) !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.16);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .topbar-title h5 { color: #edf4e9; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .topbar-kicker { color: #9db29f; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .topbar-search {
+    border-color: rgba(125, 172, 128, .28);
+    background: rgba(17, 39, 23, .72);
+    box-shadow: inset 0 1px rgba(255,255,255,.045), 0 6px 18px rgba(0,0,0,.12);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .topbar-search kbd {
+    border-color: rgba(125, 172, 128, .22);
+    background: rgba(29, 57, 34, .68);
+    color: #b4c6b5;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .header-icon-btn { color: #afc0b0; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .header-icon-btn:hover {
+    border-color: rgba(145, 202, 143, .18);
+    background: rgba(78, 131, 77, .20);
+    color: #c1eaa8;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .topbar .user-avatar {
+    border-color: rgba(150, 224, 133, .38);
+    background: linear-gradient(145deg, #398b45, #1d5b31);
+    box-shadow: 0 0 16px rgba(93, 196, 90, .22);
+    color: #f1ffe8;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .profile-trigger:hover { background: rgba(94, 143, 91, .14); }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .profile-menu,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .header-popover,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .search-results {
+    border-color: rgba(132, 183, 135, .30);
+    background: linear-gradient(150deg, rgba(20, 45, 27, .98), rgba(11, 29, 17, .98));
+    box-shadow: 0 20px 52px rgba(0, 0, 0, .38), inset 0 1px rgba(217, 244, 211, .055);
+    color: #e8f1e7;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .card-panel,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metrics,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .table-responsive {
+    border-color: rgba(117, 163, 122, .27) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .22), inset 0 1px rgba(209, 239, 207, .055) !important;
+    backdrop-filter: blur(22px) saturate(125%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(125%) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .card-panel {
+    background: linear-gradient(145deg, rgba(22, 47, 29, .88), rgba(13, 34, 20, .84)) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    background: linear-gradient(110deg, rgba(19, 43, 26, .91), rgba(15, 36, 21, .88)) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metric + .owner-metric {
+    border-left-color: rgba(128, 172, 132, .24);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card:hover {
+    border-color: rgba(143, 213, 139, .43) !important;
+    box-shadow: 0 20px 46px rgba(0, 0, 0, .27), 0 0 22px rgba(70, 169, 79, .09), inset 0 1px rgba(221, 247, 216, .075) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card::before {
+    background: linear-gradient(180deg, #8ee486, rgba(84, 170, 91, .18));
+    box-shadow: 0 0 12px rgba(112, 218, 111, .20);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-icon--green {
+    border-color: rgba(127, 224, 131, .24);
+    background: linear-gradient(145deg, rgba(70, 137, 69, .38), rgba(33, 86, 43, .32));
+    color: #a9f27e;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-icon--amber {
+    border-color: rgba(236, 187, 98, .24);
+    background: linear-gradient(145deg, rgba(145, 105, 37, .35), rgba(94, 67, 25, .28));
+    color: #f1ca70;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-icon--yellow {
+    border-color: rgba(228, 205, 98, .24);
+    background: linear-gradient(145deg, rgba(133, 113, 34, .34), rgba(84, 73, 25, .28));
+    color: #ebd66f;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-icon--indigo {
+    border-color: rgba(100, 206, 189, .24);
+    background: linear-gradient(145deg, rgba(34, 119, 105, .34), rgba(23, 74, 69, .28));
+    color: #83e1cc;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-value { color: #f1f5e9; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-value small,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-label,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metric span { color: #afc2b0; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metric strong { color: #edf5e9; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .dashboard-section-heading h6,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .card-panel h6 { color: #edf4e9; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .section-note { color: #a9c1aa; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-overview-row .status-name,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .activity-title,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .upcoming-title,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-name,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-value,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-overview-row .status-count {
+    color: #e2eee2;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .activity-detail,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .activity-date,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-value small {
+    color: #a8b8aa;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .activity-row,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .upcoming-row,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-row {
+    border-bottom-color: rgba(130, 165, 133, .18);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .activity-mark {
+    border: 1px solid rgba(139, 190, 140, .15);
+    background: rgba(61, 110, 63, .28);
+    color: #a9dfa0;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-progress { background: rgba(182, 208, 182, .12); }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-progress span { background: #76c77a; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-progress span.status-fruiting { background: #9abb74; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-progress span.status-harvesting { background: #d3a85e; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .production-progress span.status-completed { background: #75b990; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .chart-heading-icon {
+    border-color: rgba(124, 184, 130, .24);
+    background: linear-gradient(145deg, rgba(50, 90, 54, .82), rgba(30, 61, 37, .76));
+    color: #b5e5a7;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .chart-period {
+    border-color: rgba(125, 166, 128, .22);
+    background: rgba(28, 54, 33, .72);
+    color: #b1c5b2;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .dashboard-chart-panel {
+    border-color: rgba(103, 207, 123, .34) !important;
+    box-shadow: 0 0 0 1px rgba(105, 255, 163, .04), 0 0 22px rgba(60, 255, 132, .09), inset 0 0 24px rgba(60, 255, 132, .025) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-advisory-card {
+    background: linear-gradient(145deg, rgba(19, 45, 27, .92), rgba(12, 31, 18, .90)) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-current,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-facts,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-forecast {
+    border-color: rgba(125, 173, 130, .24);
+    background: rgba(9, 28, 15, .55);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-advisory {
+    border-color: rgba(127, 179, 132, .24);
+    border-left-color: #84d281;
+    background: rgba(18, 45, 25, .64);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-status,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-location,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-note,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-footer {
+    color: #a8b9a9;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-advisory-columns h6 { color: #b5c8b4; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-advisory-columns ul { color: #e1ece0; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-refresh {
+    border-color: rgba(140, 190, 142, .26);
+    background: rgba(30, 63, 35, .50);
+    color: #d9e8d7;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-refresh:hover {
+    border-color: rgba(152, 224, 145, .36);
+    background: rgba(58, 112, 58, .44);
+    color: #f0f8e9;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .dashboard-quick-actions .btn-outline-secondary {
+    border-color: rgba(126, 166, 129, .30);
+    background: rgba(22, 45, 28, .58);
+    color: #d5e4d4;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .dashboard-quick-actions .btn-outline-secondary:hover {
+    border-color: rgba(146, 214, 143, .44);
+    background: rgba(53, 98, 54, .54);
+    color: #f2f8ed;
+}
+@media (prefers-reduced-motion: reduce) {
+    .app-shell:has(.dashboard-welcome) .main-area .stat-card { transition: none; }
+}
+
+body:has(.dashboard-welcome) {
+    background:
+        linear-gradient(130deg, rgba(10, 31, 18, .66), rgba(11, 37, 21, .48) 52%, rgba(9, 29, 17, .62)),
+        url("../images/mushroom-farm.jpg") center / cover fixed;
+}
+.app-shell:has(.dashboard-welcome) { background: transparent; }
+.app-shell:has(.dashboard-welcome) .main-area {
+    background: rgba(15, 35, 21, .08);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+.app-shell:has(.dashboard-welcome) .sidebar {
+    background: linear-gradient(165deg, rgba(17, 47, 28, .76), rgba(8, 29, 17, .79));
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.app-shell:has(.dashboard-welcome) .main-area .topbar {
+    background: rgba(238, 247, 238, .70) !important;
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+.app-shell:has(.dashboard-welcome) .main-area .stat-card,
+.app-shell:has(.dashboard-welcome) .main-area .card-panel {
+    background: linear-gradient(145deg, rgba(248, 253, 247, .76), rgba(224, 239, 223, .59)) !important;
+    border-color: rgba(232, 247, 232, .48) !important;
+    backdrop-filter: blur(24px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+    box-shadow: 0 16px 38px rgba(5, 28, 13, .18), inset 0 1px rgba(255, 255, 255, .72) !important;
+}
+.app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    background: linear-gradient(110deg, rgba(245, 251, 243, .72), rgba(221, 237, 219, .57)) !important;
+    border-color: rgba(232, 247, 232, .44) !important;
+    backdrop-filter: blur(22px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(130%) !important;
+}
+.app-shell:has(.dashboard-welcome) .weather-current,
+.app-shell:has(.dashboard-welcome) .weather-facts,
+.app-shell:has(.dashboard-welcome) .weather-forecast,
+.app-shell:has(.dashboard-welcome) .weather-advisory {
+    background: rgba(244, 251, 243, .48);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+[data-theme="dark"] body:has(.dashboard-welcome) {
+    background:
+        linear-gradient(130deg, rgba(3, 14, 7, .78), rgba(5, 20, 10, .63) 52%, rgba(3, 14, 7, .76)),
+        url("../images/mushroom-farm.jpg") center / cover fixed;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) { background: transparent; }
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area {
+    background: rgba(4, 17, 9, .12);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .sidebar {
+    background: linear-gradient(165deg, rgba(8, 31, 16, .79), rgba(4, 20, 10, .82));
+    backdrop-filter: blur(24px) saturate(130%);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .topbar {
+    background: rgba(7, 22, 11, .70) !important;
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .stat-card,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .card-panel {
+    background: linear-gradient(145deg, rgba(17, 43, 24, .76), rgba(9, 28, 15, .69)) !important;
+    border-color: rgba(139, 188, 143, .30) !important;
+    backdrop-filter: blur(24px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .28), inset 0 1px rgba(209, 239, 207, .07) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    background: linear-gradient(110deg, rgba(16, 40, 23, .75), rgba(9, 27, 15, .70)) !important;
+    border-color: rgba(139, 188, 143, .27) !important;
+    backdrop-filter: blur(22px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(130%) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-current,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-facts,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-forecast,
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .weather-advisory {
+    background: rgba(8, 27, 14, .50);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+@media (max-width: 767.98px) {
+    body:has(.dashboard-welcome),
+    [data-theme="dark"] body:has(.dashboard-welcome) {
+        background-attachment: scroll;
+        background-position: center;
+    }
+}
+
+html:not([data-theme="dark"]):has(.dashboard-welcome) {
+    --cmd-primary: #a4e39a;
+    --cmd-primary-dark: #7bc780;
+    --cmd-primary-soft: rgba(150, 218, 145, .18);
+    --cmd-bg: #f3f7f1;
+    --cmd-surface: rgba(12, 32, 18, .82);
+    --cmd-border: rgba(153, 193, 157, .30);
+    --cmd-muted: #b7c8b8;
+    --cmd-text: #eef5eb;
+    --cmd-chart-grid: rgba(215, 237, 214, .16);
+    --cmd-chart-fill: rgba(143, 214, 138, .12);
+}
+html:not([data-theme="dark"]) body:has(.dashboard-welcome) {
+    background:
+        linear-gradient(130deg, rgba(247, 250, 245, .83), rgba(235, 243, 234, .72) 52%, rgba(246, 249, 242, .83)),
+        url("../images/mushroom-farm.jpg") center / cover fixed;
+    color: #283b2d;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) { background: transparent; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .sidebar {
+    border-right-color: rgba(199, 224, 199, .20);
+    background: linear-gradient(165deg, rgba(14, 41, 23, .78), rgba(6, 25, 13, .82));
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area { background: transparent; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .topbar {
+    border-bottom-color: rgba(198, 218, 198, .58);
+    background: rgba(246, 250, 245, .78) !important;
+    box-shadow: 0 8px 26px rgba(37, 67, 41, .09);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .topbar-title h5,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .profile-copy strong { color: #23392a; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .topbar-kicker,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .profile-copy small,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .profile-chevron { color: #627766; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .header-icon-btn { color: #46614c; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .topbar-search {
+    border-color: rgba(151, 177, 152, .50);
+    background: rgba(251, 253, 250, .72);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .topbar-search input { color: #263b2c; }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .stat-card,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .card-panel {
+    border-color: rgba(157, 199, 160, .42) !important;
+    background: linear-gradient(145deg, rgba(16, 43, 24, .84), rgba(8, 28, 15, .76)) !important;
+    box-shadow: 0 18px 42px rgba(15, 42, 20, .22), inset 0 1px rgba(222, 243, 218, .10) !important;
+    backdrop-filter: blur(24px) saturate(135%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(135%) !important;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    border-color: rgba(157, 199, 160, .39) !important;
+    background: linear-gradient(110deg, rgba(15, 41, 23, .83), rgba(8, 27, 15, .76)) !important;
+    box-shadow: 0 14px 32px rgba(15, 42, 20, .18), inset 0 1px rgba(222, 243, 218, .09);
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .stat-card,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .card-panel,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .owner-metrics {
+    color: #eef5eb;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .card-panel .text-muted {
+    color: #b7c8b8 !important;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .owner-metric {
+    background: transparent !important;
+    color: var(--cmd-text);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .owner-metric + .owner-metric { border-left-color: rgba(153, 193, 157, .30); }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-value,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .owner-metric strong,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .dashboard-section-heading h6,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .card-panel h6,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .production-overview-row .status-count,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .activity-title,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .upcoming-title,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .harvest-legend-name,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .harvest-legend-value {
+    color: #eef5eb;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-value small,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .stat-card .stat-label,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .owner-metric span,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .section-note,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .production-overview-row .status-name,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .activity-detail,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .upcoming-detail,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .activity-date,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .harvest-legend-value small {
+    color: #b7c8b8;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .activity-row,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .upcoming-row,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .harvest-legend-row {
+    border-bottom-color: rgba(176, 207, 177, .20);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .production-progress { background: rgba(213, 235, 211, .16); }
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .chart-heading-icon,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .chart-period {
+    border-color: rgba(145, 190, 149, .30);
+    background: rgba(226, 244, 224, .10);
+    color: #d7edcf;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-current,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-facts,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-advisory {
+    border-color: rgba(140, 183, 143, .25);
+    background: rgba(7, 27, 14, .43);
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-current-icon {
+    background: rgba(80, 128, 83, .35);
+    color: #c1e6b6;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-temperature,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-facts strong,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast-condition,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast-range,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-advisory-title,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-advisory-columns ul {
+    color: #eef5eb;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-temperature span,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-condition,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-facts span,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast-title,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast-caption,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-advisory-columns h6,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-status,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-location,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-note,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-footer {
+    color: #b7c8b8;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-facts svg,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-forecast-condition svg,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-advisory-title svg {
+    color: #a9dfa0;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-refresh,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .dashboard-quick-actions .btn-outline-secondary {
+    border-color: rgba(143, 186, 146, .34);
+    background: rgba(226, 244, 224, .10);
+    color: #e6f1e2;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .weather-refresh:hover,
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .dashboard-quick-actions .btn-outline-secondary:hover {
+    border-color: rgba(163, 224, 153, .52);
+    background: rgba(72, 126, 72, .36);
+    color: #f3f9ef;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .dashboard-welcome--owner {
+    border: 1px solid rgba(216, 240, 216, .28);
+    border-radius: 18px;
+    box-shadow: 0 20px 46px rgba(15, 42, 20, .23), inset 0 1px rgba(255, 255, 255, .16);
+}
+
+.app-shell:has(.dashboard-welcome) .harvest-chart-layout {
+    grid-template-columns: minmax(180px, 1.05fr) minmax(150px, .95fr);
+    gap: 14px;
+}
+.app-shell:has(.dashboard-welcome) .harvest-donut-wrap {
+    width: min(100%, 260px);
+    height: 245px;
+}
+.app-shell:has(.dashboard-welcome) .harvest-donut-center {
+    width: 126px;
+    height: 126px;
+    border: 1px solid rgba(224, 236, 224, .24);
+    background: linear-gradient(145deg, rgba(28, 67, 38, .98), rgba(11, 34, 18, .98));
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .20), inset 0 1px rgba(245, 250, 244, .10);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.app-shell:has(.dashboard-welcome) .harvest-donut-center strong {
+    color: #f2f8ee;
+    font-size: 24px;
+}
+.app-shell:has(.dashboard-welcome) .harvest-donut-center span {
+    color: #b7cbb8;
+    font-size: 9px;
+    letter-spacing: .10em;
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend { gap: 6px; }
+.app-shell:has(.dashboard-welcome) .harvest-legend-row {
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 1px solid rgba(231, 240, 230, .11);
+    border-radius: 10px;
+    background: rgba(230, 246, 227, .055);
+    transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend-row:hover {
+    transform: translateY(-1px);
+    border-color: rgba(231, 240, 230, .24);
+    background: rgba(230, 246, 227, .10);
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend-name {
+    color: #e6f0e5;
+    font-size: 10px;
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend-dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(255, 255, 255, .38);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .08);
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend-value {
+    color: #f0f6ed;
+    font-size: 10px;
+}
+.app-shell:has(.dashboard-welcome) .harvest-legend-value small {
+    border: 1px solid rgba(231, 240, 230, .16);
+    background: rgba(231, 240, 230, .08);
+    color: #d7edcf;
+}
+html:not([data-theme="dark"]) .app-shell:has(.dashboard-welcome) .main-area .dashboard-chart-panel {
+    border-color: rgba(234, 241, 233, .20) !important;
+    box-shadow: 0 18px 42px rgba(15, 42, 20, .22), inset 0 1px rgba(222, 243, 218, .10) !important;
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-donut-center {
+    border-color: rgba(123, 230, 146, .48);
+    box-shadow: 0 0 22px rgba(104, 242, 138, .20), inset 0 1px rgba(225, 247, 220, .12);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-row:hover {
+    border-color: rgba(140, 230, 148, .48);
+    box-shadow: 0 0 16px rgba(87, 255, 137, .10);
+}
+[data-theme="dark"] .app-shell:has(.dashboard-welcome) .harvest-legend-dot {
+    box-shadow: 0 0 0 3px rgba(173, 235, 169, .10), 0 0 12px rgba(115, 237, 153, .30);
+}
+@media (max-width: 575.98px) {
+    .app-shell:has(.dashboard-welcome) .harvest-chart-layout {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    .app-shell:has(.dashboard-welcome) .harvest-donut-wrap { height: 220px; }
+    .app-shell:has(.dashboard-welcome) .harvest-legend { grid-template-columns: 1fr 1fr; }
+}
+
+html:not([data-theme="dark"]):has(.app-shell):not(:has(.dashboard-welcome)) {
+    --cmd-primary: #91d38e;
+    --cmd-primary-dark: #6dbb7a;
+    --cmd-primary-soft: rgba(145, 211, 142, .16);
+    --cmd-bg: #f3f7f1;
+    --cmd-surface: rgba(12, 32, 18, .84);
+    --cmd-sidebar-bg: rgba(9, 31, 16, .80);
+    --cmd-border: rgba(231, 240, 230, .18);
+    --cmd-muted: #b7c8b8;
+    --cmd-text: #eef5eb;
+    --cmd-chart-grid: rgba(215, 237, 214, .16);
+    --cmd-chart-fill: rgba(143, 214, 138, .12);
+}
+html:not([data-theme="dark"]) body:has(.app-shell):not(:has(.dashboard-welcome)) {
+    background:
+        linear-gradient(130deg, rgba(247, 250, 245, .83), rgba(235, 243, 234, .72) 52%, rgba(246, 249, 242, .83)),
+        url("../images/mushroom-farm.jpg") center / cover fixed;
+    color: #283b2d;
+}
+.app-shell:not(:has(.dashboard-welcome)) {
+    background: transparent !important;
+    color: var(--cmd-text);
+}
+.app-shell:not(:has(.dashboard-welcome)) .sidebar {
+    border-right-color: rgba(199, 224, 199, .20);
+    background: linear-gradient(165deg, rgba(14, 41, 23, .78), rgba(6, 25, 13, .82));
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.app-shell:not(:has(.dashboard-welcome)) .main-area { background: transparent !important; }
+.app-shell:not(:has(.dashboard-welcome)) .main-area .topbar {
+    border-bottom-color: rgba(198, 218, 198, .58);
+    background: rgba(246, 250, 245, .78) !important;
+    box-shadow: 0 8px 26px rgba(37, 67, 41, .09);
+    backdrop-filter: blur(24px) saturate(140%);
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+.app-shell:not(:has(.dashboard-welcome)) .topbar h5,
+.app-shell:not(:has(.dashboard-welcome)) .topbar-title h5,
+.app-shell:not(:has(.dashboard-welcome)) .profile-copy strong { color: #23392a; }
+.app-shell:not(:has(.dashboard-welcome)) .topbar-kicker,
+.app-shell:not(:has(.dashboard-welcome)) .profile-copy small,
+.app-shell:not(:has(.dashboard-welcome)) .profile-chevron { color: #627766; }
+.app-shell:not(:has(.dashboard-welcome)) .header-icon-btn { color: #46614c; }
+.app-shell:not(:has(.dashboard-welcome)) .topbar-search {
+    border-color: rgba(151, 177, 152, .50);
+    background: rgba(251, 253, 250, .72);
+}
+.app-shell:not(:has(.dashboard-welcome)) .topbar-search input { color: #263b2c; }
+.app-shell:not(:has(.dashboard-welcome)) .content { background: transparent; }
+.app-shell:not(:has(.dashboard-welcome)) .page-header h3 { color: #263b2c; }
+.app-shell:not(:has(.dashboard-welcome)) .page-header p { color: #627766; }
+.app-shell:not(:has(.dashboard-welcome)) .card-panel,
+.app-shell:not(:has(.dashboard-welcome)) .stat-card,
+.app-shell:not(:has(.dashboard-welcome)) .owner-metrics,
+.app-shell:not(:has(.dashboard-welcome)) .table-responsive,
+.app-shell:not(:has(.dashboard-welcome)) .dashboard-chart-card {
+    border: 1px solid rgba(231, 240, 230, .17) !important;
+    background: linear-gradient(145deg, rgba(16, 43, 24, .84), rgba(8, 28, 15, .76)) !important;
+    box-shadow: 0 18px 42px rgba(15, 42, 20, .20), inset 0 1px rgba(222, 243, 218, .09) !important;
+    color: #eef5eb;
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+.app-shell:not(:has(.dashboard-welcome)) .table-responsive { overflow-x: auto; }
+.app-shell:not(:has(.dashboard-welcome)) .owner-metric {
+    border-color: rgba(231, 240, 230, .14);
+    background: transparent;
+    color: #eef5eb;
+}
+.app-shell:not(:has(.dashboard-welcome)) .owner-metric span,
+.app-shell:not(:has(.dashboard-welcome)) .section-note,
+.app-shell:not(:has(.dashboard-welcome)) .text-muted { color: #b7c8b8 !important; }
+.app-shell:not(:has(.dashboard-welcome)) .card-panel h6,
+.app-shell:not(:has(.dashboard-welcome)) .dashboard-section-heading h6 { color: #eef5eb; }
+.app-shell:not(:has(.dashboard-welcome)) .form-label,
+.app-shell:not(:has(.dashboard-welcome)) .form-check-label,
+.app-shell:not(:has(.dashboard-welcome)) label { color: #dce8dc; }
+.app-shell:not(:has(.dashboard-welcome)) .form-control,
+.app-shell:not(:has(.dashboard-welcome)) .form-select,
+.app-shell:not(:has(.dashboard-welcome)) textarea {
+    border-color: rgba(208, 230, 207, .22);
+    background-color: rgba(5, 23, 11, .52);
+    color: #eff6ed;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .12);
+}
+.app-shell:not(:has(.dashboard-welcome)) .form-control::placeholder,
+.app-shell:not(:has(.dashboard-welcome)) textarea::placeholder { color: #a9bdab; opacity: 1; }
+.app-shell:not(:has(.dashboard-welcome)) .form-control:focus,
+.app-shell:not(:has(.dashboard-welcome)) .form-select:focus,
+.app-shell:not(:has(.dashboard-welcome)) textarea:focus {
+    border-color: rgba(168, 220, 159, .68);
+    background-color: rgba(7, 28, 14, .74);
+    box-shadow: 0 0 0 .2rem rgba(106, 170, 101, .16);
+    color: #fff;
+}
+.app-shell:not(:has(.dashboard-welcome)) select option {
+    background: #102719;
+    color: #eef5eb;
+}
+.app-shell:not(:has(.dashboard-welcome)) .form-check-input {
+    border-color: rgba(190, 218, 190, .42);
+    background-color: rgba(6, 24, 12, .65);
+}
+.app-shell:not(:has(.dashboard-welcome)) .form-check-input:checked {
+    border-color: #77c47e;
+    background-color: #428b50;
+}
+.app-shell:not(:has(.dashboard-welcome)) .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: #e8f0e7;
+    --bs-table-border-color: rgba(209, 229, 208, .14);
+    --bs-table-hover-color: #fff;
+    --bs-table-hover-bg: rgba(226, 244, 224, .07);
+    --bs-table-striped-color: #e8f0e7;
+    --bs-table-striped-bg: rgba(226, 244, 224, .035);
+    color: #e8f0e7;
+}
+.app-shell:not(:has(.dashboard-welcome)) .table thead th {
+    border-bottom-color: rgba(209, 229, 208, .22);
+    background: rgba(230, 246, 227, .055);
+    color: #b7c8b8;
+}
+.app-shell:not(:has(.dashboard-welcome)) .table td,
+.app-shell:not(:has(.dashboard-welcome)) .table .fw-semibold {
+    border-color: rgba(209, 229, 208, .14);
+    color: #e8f0e7;
+}
+.app-shell:not(:has(.dashboard-welcome)) .nav-tabs,
+.app-shell:not(:has(.dashboard-welcome)) .delivery-tabs {
+    border-color: rgba(231, 240, 230, .16);
+    background: rgba(11, 33, 17, .67);
+    box-shadow: 0 12px 28px rgba(15, 42, 20, .16), inset 0 1px rgba(222, 243, 218, .06);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.app-shell:not(:has(.dashboard-welcome)) .nav-tabs .nav-link { color: #b7c8b8; }
+.app-shell:not(:has(.dashboard-welcome)) .nav-tabs .nav-link:hover {
+    background: rgba(226, 244, 224, .08);
+    color: #edf5e9;
+}
+.app-shell:not(:has(.dashboard-welcome)) .nav-tabs .nav-link.active {
+    border: 1px solid rgba(178, 222, 174, .18);
+    background: linear-gradient(135deg, #287341, #174f2b);
+    box-shadow: 0 6px 16px rgba(3, 18, 8, .25);
+    color: #fff;
+}
+.app-shell:not(:has(.dashboard-welcome)) .btn-success,
+.app-shell:not(:has(.dashboard-welcome)) .btn-primary {
+    border-color: #2f7843;
+    background: linear-gradient(135deg, #2f7843, #1d5b32);
+    color: #fff;
+}
+.app-shell:not(:has(.dashboard-welcome)) .btn-success:hover,
+.app-shell:not(:has(.dashboard-welcome)) .btn-primary:hover {
+    border-color: #438d54;
+    background: linear-gradient(135deg, #39894c, #246b3a);
+}
+.app-shell:not(:has(.dashboard-welcome)) .btn-outline-secondary {
+    border-color: rgba(209, 229, 208, .28);
+    color: #e0ebe0;
+}
+.app-shell:not(:has(.dashboard-welcome)) .btn-outline-secondary:hover {
+    border-color: rgba(166, 218, 160, .42);
+    background: rgba(121, 177, 112, .16);
+    color: #fff;
+}
+.app-shell:not(:has(.dashboard-welcome)) .profile-menu,
+.app-shell:not(:has(.dashboard-welcome)) .header-popover,
+.app-shell:not(:has(.dashboard-welcome)) .search-results,
+.app-shell:not(:has(.dashboard-welcome)) .dropdown-menu {
+    border-color: rgba(132, 183, 135, .30);
+    background: linear-gradient(150deg, rgba(20, 45, 27, .98), rgba(11, 29, 17, .98));
+    box-shadow: 0 20px 52px rgba(0, 0, 0, .38), inset 0 1px rgba(217, 244, 211, .055);
+    color: #e8f1e7;
+}
+.app-shell:not(:has(.dashboard-welcome)) .profile-menu .dropdown-item,
+.app-shell:not(:has(.dashboard-welcome)) .dropdown-menu .dropdown-item { color: #e8f1e7; }
+.app-shell:not(:has(.dashboard-welcome)) .profile-menu .dropdown-item:hover,
+.app-shell:not(:has(.dashboard-welcome)) .dropdown-menu .dropdown-item:hover {
+    background: rgba(125, 177, 126, .12);
+    color: #fff;
+}
+.app-shell:not(:has(.dashboard-welcome)) .modal-content {
+    border: 1px solid rgba(177, 211, 178, .25);
+    background: linear-gradient(145deg, rgba(18, 43, 25, .97), rgba(8, 27, 14, .98));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .42), inset 0 1px rgba(222, 243, 218, .08);
+    color: #eef5eb;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+.app-shell:not(:has(.dashboard-welcome)) .modal-header,
+.app-shell:not(:has(.dashboard-welcome)) .modal-footer { border-color: rgba(209, 229, 208, .16); }
+.app-shell:not(:has(.dashboard-welcome)) .modal-title { color: #f0f6ed; }
+.app-shell:not(:has(.dashboard-welcome)) .btn-close {
+    filter: invert(1) grayscale(100%) brightness(190%);
+    opacity: .78;
+}
+.app-shell:not(:has(.dashboard-welcome)) .app-footer {
+    border-top-color: rgba(74, 111, 77, .22);
+    color: #405b45;
+}
+
+[data-theme="dark"] body:has(.app-shell):not(:has(.dashboard-welcome)) {
+    background:
+        linear-gradient(130deg, rgba(3, 14, 7, .78), rgba(5, 20, 10, .63) 52%, rgba(3, 14, 7, .76)),
+        url("../images/mushroom-farm.jpg") center / cover fixed;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) {
+    background: transparent !important;
+    color: #edf4e9;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .sidebar {
+    background: linear-gradient(165deg, rgba(8, 31, 16, .79), rgba(4, 20, 10, .82));
+    backdrop-filter: blur(24px) saturate(130%);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .main-area,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .content { background: transparent !important; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .main-area .topbar {
+    border-bottom-color: rgba(123, 164, 128, .18);
+    background: rgba(7, 19, 11, .70) !important;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .18);
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .topbar h5,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .topbar-title h5 { color: #edf4e9; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .topbar-kicker { color: #9db29f; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .card-panel,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .stat-card,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .owner-metrics,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .table-responsive,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .dashboard-chart-card {
+    border-color: rgba(117, 163, 122, .27) !important;
+    background: linear-gradient(145deg, rgba(17, 43, 24, .82), rgba(8, 27, 14, .76)) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .28), inset 0 1px rgba(209, 239, 207, .07) !important;
+    color: #edf4e9;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .page-header h3,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .card-panel h6 { color: #edf4e9; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .page-header p,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .form-label,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .form-check-label { color: #b7c8b8; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .form-control,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .form-select,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) textarea {
+    border-color: rgba(125, 166, 128, .28);
+    background-color: rgba(7, 23, 12, .66);
+    color: #edf4e9;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .table {
+    --bs-table-color: #e2eee2;
+    --bs-table-hover-color: #fff;
+    --bs-table-hover-bg: rgba(125, 177, 126, .10);
+    --bs-table-border-color: rgba(130, 165, 133, .18);
+    color: #e2eee2;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .table thead th { color: #a8b9a9; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .table td,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .table .fw-semibold { color: #e2eee2; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .nav-tabs,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .delivery-tabs {
+    border-color: rgba(125, 166, 128, .24);
+    background: rgba(9, 27, 14, .72);
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .nav-tabs .nav-link { color: #b7c8b8; }
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .nav-tabs .nav-link.active {
+    background: linear-gradient(135deg, #2f7d46, #215a32);
+    color: #fff;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .profile-menu,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .header-popover,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .search-results,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .dropdown-menu,
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .modal-content {
+    border-color: rgba(132, 183, 135, .30);
+    background: linear-gradient(150deg, rgba(20, 45, 27, .98), rgba(11, 29, 17, .98));
+    color: #e8f1e7;
+}
+[data-theme="dark"] .app-shell:not(:has(.dashboard-welcome)) .app-footer {
+    border-top-color: rgba(123, 164, 128, .18);
+    color: #a4b7a6;
+}
+@media (max-width: 767.98px) {
+    html:not([data-theme="dark"]) body:has(.app-shell):not(:has(.dashboard-welcome)),
+    [data-theme="dark"] body:has(.app-shell):not(:has(.dashboard-welcome)) {
+        background-attachment: scroll;
+        background-position: center;
+    }
 }

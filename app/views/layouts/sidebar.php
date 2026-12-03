@@ -30,6 +30,9 @@
         <nav class="sidebar-nav">
             <a href="<?= BASE_URL ?>/sales" class="<?= activeNav('sales') ?>" title="Sales"><span class="icon"><i data-lucide="receipt"></i></span> Sales</a>
             <a href="<?= BASE_URL ?>/delivery" class="<?= activeNav('delivery') ?>" title="Delivery"><span class="icon"><i data-lucide="truck"></i></span> Delivery</a>
+            <?php if (($_SESSION['role'] ?? '') !== 'admin'): ?>
+                <a href="<?= BASE_URL ?>/inventory" class="<?= activeNav('inventory') ?>" title="Overall Inventory"><span class="icon"><i data-lucide="boxes"></i></span> Overall Inventory</a>
+            <?php endif; ?>
             <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
                 <a href="<?= BASE_URL ?>/expense" class="<?= activeNav('expense') ?>" title="Expenses"><span class="icon"><i data-lucide="wallet"></i></span> Expenses</a>
             <?php endif; ?>

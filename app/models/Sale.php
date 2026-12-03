@@ -13,6 +13,39 @@ class Sale extends Model
         );
     }
 
+    public function productSalesOverview(): array
+    {
+        return $this->query(
+            "SELECT product_group,
+                    SUM(quantity) AS quantity_sold,
+                    SUM(total_amount) AS total_sales,
+                    SUM(CASE WHEN payment_status = 'Paid' THEN total_amount ELSE 0 END) AS paid_sales,
+                    SUM(CASE WHEN payment_status IN ('Pending','Partial') THEN total_amount ELSE 0 END) AS unpaid_sales,
+                    COUNT(*) AS transaction_count
+             FROM (
+                 SELECT CASE
+                            WHEN LOWER(product_name) LIKE '%fruiting bag%' THEN 'Fruiting Bags'
+                            WHEN LOWER(product_name) LIKE '%oyster mushroom%' THEN 'Oyster Mushroom'
+                        END AS product_group,
+                        quantity, total_amount, payment_status
+                 FROM sales
+             ) AS categorized_sales
+             WHERE product_group IS NOT NULL
+             GROUP BY product_group
+             ORDER BY product_group ASC"
+        );
+    }
+
+    public function financialOverview(): array
+    {
+        return $this->queryOne(
+            "SELECT COALESCE(SUM(total_amount),0) AS total_sales,
+                    COALESCE(SUM(CASE WHEN payment_status = 'Paid' THEN total_amount ELSE 0 END),0) AS paid_sales,
+                    COALESCE(SUM(CASE WHEN payment_status IN ('Pending','Partial') THEN total_amount ELSE 0 END),0) AS unpaid_sales
+             FROM sales"
+        ) ?: ['total_sales' => 0, 'paid_sales' => 0, 'unpaid_sales' => 0];
+    }
+
     public function receiptById(int $id)
     {
         return $this->queryOne(

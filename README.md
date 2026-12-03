@@ -65,9 +65,11 @@ mushroom-system/
   dashboards and can access farm operations, sales, delivery, expenses, quality
   and losses, reports, employees, and settings.
 - `manager` and `staff` accounts are **Employees**. Employees can access the
-  Sales and Delivery modules and their account settings. Their dashboard is
-  focused on sales and fulfillment; farm operations, expenses, reports, and
-  employee administration are not available to them.
+  Sales and Delivery modules, a read-only overall inventory view, and their
+  account settings. Their dashboard includes total sales for Fruiting Bags and
+  Oyster Mushroom plus sales and fulfillment activity; farm operations,
+  inventory changes, expenses, reports, and employee administration are not
+  available to them.
 - The Owner/Employee choice on the sign-in form is checked against the
   authenticated account; it does not grant access by itself. Owner-only routes
   are also enforced by the server, not just hidden from the navigation.
@@ -79,11 +81,11 @@ mushroom-system/
 ## Modules included
 | Module | Functionality |
 |--------|---------------|
-| Dashboard | Owners see farm operations, harvest, inventory, delivery, employee, and sales metrics, including sales and harvest charts. Employees see sales and delivery metrics and recent business activity that match their sidebar access. |
+| Dashboard | Owners see farm operations, harvest, inventory, delivery, employee, and sales metrics, including sales and harvest charts. Employees see overall Fruiting Bags and Oyster Mushroom sales, sales payment totals, and recent business activity. |
 | Production | Creates and updates growing batches with batch code, mushroom variety, substrate, bag quantity, inoculation and expected harvest dates, growing location, responsible employee, status, and notes. Status options include Incubation, Fruiting, Harvesting, Completed, and Failed. |
 | Harvest | Records product name, weight, date, grade (A, B, C, or Reject), production batch, harvester, and notes. The batch selector lists all production batches and shows each batch's status. Accepted harvests add stock to Finished Products; rejected harvests are recorded as rejected products. |
 | Processing | Records processing output (Fresh Pack, Dried, Powdered, Marinated, or Other), input and output weights, output unit, process date, employee, status, and notes. |
-| Inventory | Separates Raw Products / Materials from Finished Products and inventory adjustment history. Stock status is calculated automatically: Out of Stock at zero, Low Stock at or below the reorder level, and In Stock otherwise. Low- and out-of-stock records are prioritized in the lists. |
+| Inventory | Owners manage Raw Products / Materials and Finished Products, while employees have read-only access. Overview, sales, delivery, and inventory-adjustment tabs provide an overall view; sales can be sorted by date, amount, or product. Stock status is calculated automatically: Out of Stock at zero, Low Stock at or below the reorder level, and In Stock otherwise. Low- and out-of-stock records are prioritized in the lists. |
 | Sales | Creates invoice transactions with customer details, finished product, quantity, price, sale date, seller, and payment status. Totals are calculated from quantity multiplied by unit price; receipts are printable and invoice numbers are generated automatically. A sale deducts finished-product stock and creates a linked fulfillment record. |
 | Delivery | Tracks the two fulfillment methods: **Pick up by the customer** (pick-up date; Pending status) and **Delivered by the owner** (address, delivery date; Pending, For Delivery, or Delivered status). |
 | Expenses | Records categorized expenses with amount, date, description, and recorder. Tabs are provided for Substrate, Utilities, Labor, Equipment, Transport, Packaging, Rent, Other, and any additional category already present in the records. |
@@ -101,11 +103,36 @@ mushroom-system/
   browser. Owner dashboard charts have a subtle neon glow in dark mode; light-mode
   chart colors remain unchanged.
 - Delivery, inventory, quality, and expense screens use tabs to organize related
-  records.
+  records. Inventory and sales surfaces distinguish paid sales from pending or
+  partial invoices.
 - The notification menu surfaces current low/out-of-stock inventory, harvests due in
   the next seven days, and pending or for-delivery transactions. Read status and notification
   history are stored per account in that browser; alerts are based on current database
   conditions rather than fabricated sample activity.
+- The Owner dashboard includes a live weather forecast and farm advisory for the
+  configured farm location. It refreshes periodically, indicates when cached data is
+  being shown, and reminds users to check actual growing-room readings.
+
+## Weather location configuration
+
+The Owner dashboard weather card uses the Open-Meteo geocoding and forecast APIs;
+no API key is required. The default location is Valladolid, Negros Occidental,
+Philippines. Configure the PHP/Apache process environment to override it:
+
+| Environment variable | Purpose | Default |
+|----------------------|---------|---------|
+| `FARM_LOCATION_NAME` | Location label shown on the dashboard | `Valladolid, Negros Occidental, Philippines` |
+| `FARM_LOCATION_QUERY` | Town/city used for geocoding | `Valladolid` |
+| `FARM_LOCATION_COUNTRY_CODE` | Two-letter country code used to limit geocoding | `PH` |
+| `FARM_LOCATION_ADMIN2` | Optional region/district used to disambiguate geocoding | `Negros Occidental` for the default location |
+| `FARM_LATITUDE` and `FARM_LONGITUDE` | Optional coordinates; set both to skip geocoding | Geocoded from the location above |
+
+After changing environment variables, restart Apache so PHP can read the new
+values. Weather responses are cached for ten minutes; the dashboard attempts a
+refresh every fifteen minutes and can use the last successful response when the
+provider or network is temporarily unavailable. The weather endpoint is Owner-only.
+Outdoor conditions are advisory only and must not replace actual growing-room
+temperature and humidity measurements.
 
 ## Data relationships and update effects
 

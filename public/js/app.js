@@ -60,6 +60,22 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     });
+    const salesSort = document.getElementById('overallSalesSort');
+    const salesTableBody = document.querySelector('#overallSalesTable tbody');
+    if (salesSort && salesTableBody) {
+        salesSort.addEventListener('change', function () {
+            const rows = Array.from(salesTableBody.querySelectorAll('tr'));
+            const sortableRows = rows.filter(function (row) { return row.dataset.date; });
+            const sorters = {
+                'date-desc': function (a, b) { return b.dataset.date.localeCompare(a.dataset.date); },
+                'date-asc': function (a, b) { return a.dataset.date.localeCompare(b.dataset.date); },
+                'revenue-desc': function (a, b) { return Number(b.dataset.revenue) - Number(a.dataset.revenue); },
+                'product-asc': function (a, b) { return a.dataset.product.localeCompare(b.dataset.product); }
+            };
+            const sorter = sorters[salesSort.value];
+            if (sorter) sortableRows.sort(sorter).forEach(function (row) { salesTableBody.appendChild(row); });
+        });
+    }
     const root = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
     const sidebarCollapse = document.getElementById('sidebarCollapse');

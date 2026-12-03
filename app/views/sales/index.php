@@ -6,6 +6,13 @@
     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> New Sale</button>
 </div>
 
+<div class="owner-metrics mb-3" aria-label="Sales payment overview">
+    <div class="owner-metric"><span>Total sales</span><strong><?= peso($salesFinancialOverview['total_sales']) ?></strong></div>
+    <div class="owner-metric"><span>Paid (money in)</span><strong><?= peso($salesFinancialOverview['paid_sales']) ?></strong></div>
+    <div class="owner-metric"><span>Pending / partial</span><strong><?= peso($salesFinancialOverview['unpaid_sales']) ?></strong></div>
+</div>
+<p class="form-text mb-3">Pending and partial totals show the full invoice value; partial payment amounts are not tracked separately.</p>
+
 <div class="card-panel">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
@@ -63,7 +70,7 @@
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="col-md-6">
+                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?><div class="col-md-6">
                     <label class="form-label">Sold By</label>
                     <select name="sold_by" class="form-select">
                         <option value="">— None —</option>
@@ -71,7 +78,7 @@
                             <option value="<?= $emp['employee_id'] ?>" <?= $emp['employee_id']==$s['sold_by']?'selected':'' ?>><?= e($emp['first_name'].' '.$emp['last_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </div><?php else: ?><div class="col-md-6"><label class="form-label">Sold By</label><input class="form-control" value="<?= e($s['seller_name'] ?? '—') ?>" readonly></div><?php endif; ?>
                 <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select edit-method"><option value="Pick up by the customer" <?= ($s['delivery_method']??'Pick up by the customer')==='Pick up by the customer'?'selected':'' ?>>Pick up by the customer</option><option value="Delivered by the owner" <?= ($s['delivery_method']??'')==='Delivered by the owner'?'selected':'' ?>>Delivered by the owner</option></select></div>
                 <div class="col-md-6 pickup-field"><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= e($s['pickup_date']) ?>"></div>
                 <div class="col-md-6 owner-field"><label class="form-label">Delivery Address</label><input type="text" name="delivery_address" class="form-control" value="<?= e($s['delivery_address']) ?>"></div>
@@ -104,7 +111,7 @@
                     <label class="form-label">Payment Status</label>
                     <select name="payment_status" class="form-select"><option>Paid</option><option>Pending</option><option>Partial</option></select>
                 </div>
-                <div class="col-md-4">
+                <?php if (($_SESSION['role'] ?? '') === 'admin'): ?><div class="col-md-4">
                     <label class="form-label">Sold By</label>
                     <select name="sold_by" class="form-select">
                         <option value="">— None —</option>
@@ -112,7 +119,7 @@
                             <option value="<?= $emp['employee_id'] ?>"><?= e($emp['first_name'].' '.$emp['last_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                </div>
+                </div><?php else: ?><div class="col-md-4"><label class="form-label">Sold By</label><input class="form-control" value="<?= e($_SESSION['employee_name'] ?? '') ?>" readonly></div><?php endif; ?>
                 <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select" id="deliveryMethod"><option selected>Delivered by the owner</option><option>Pick up by the customer</option></select></div>
                 <div class="col-md-6" id="pickupFields" hidden><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= date('Y-m-d') ?>"></div>
                 <div class="col-md-6" id="ownerAddressFields"><label class="form-label">Customer Delivery Address</label><input type="text" name="delivery_address" class="form-control"></div>

@@ -7,16 +7,48 @@ $productionTotal = array_sum(array_map('intval', array_column($productionOvervie
 $harvestRows = array_values(array_filter($harvestByVariety, static function ($row) {
     return (float) $row['total_kg'] > 0;
 }));
-$harvestColors = ['#24633D', '#4E8961', '#82A98C', '#B4C9B8', '#B3834E', '#64786A'];
+$harvestColors = ['#6FAF79', '#64B9A5', '#6EA9CC', '#9B89C1', '#C5A65C', '#C47E79'];
 ?>
 
-<section class="dashboard-welcome">
+<section class="dashboard-welcome<?= $isOwner ? ' dashboard-welcome--owner' : '' ?>">
     <img class="dashboard-welcome-image" src="<?= BASE_URL ?>/images/mushroom-farm.jpg" alt="" aria-hidden="true">
+    <?php if ($isOwner): ?>
+        <div class="dashboard-welcome-decoration" aria-hidden="true">
+            <i data-lucide="leaf"></i>
+            <i data-lucide="leaf"></i>
+        </div>
+    <?php endif; ?>
     <div class="dashboard-welcome-content">
-        <span class="eyebrow"><?= $isOwner ? 'Farm operations overview' : 'Business management overview' ?></span>
+        <span class="eyebrow"><?php if ($isOwner): ?><i data-lucide="leaf" aria-hidden="true"></i><?php endif; ?><?= $isOwner ? 'Farm operations overview' : 'Business management overview' ?></span>
         <h2>Welcome back, <?= e($firstName) ?></h2>
         <p><?= $isOwner ? 'Your cultivation and harvest activity at a glance.' : 'Your sales and delivery activity at a glance.' ?></p>
         <span class="welcome-date"><i class="bi bi-calendar3" aria-hidden="true"></i> <?= date('l, F j, Y') ?></span>
+    </div>
+</section>
+
+<?php
+$productSalesRows = array_column($productSalesOverview ?? [], null, 'product_group');
+$fruitingBagSales = $productSalesRows['Fruiting Bags'] ?? [];
+$oysterMushroomSales = $productSalesRows['Oyster Mushroom'] ?? [];
+?>
+<section class="card-panel mb-3" aria-labelledby="product-sales-overview-heading">
+    <div class="dashboard-section-heading">
+        <h6 id="product-sales-overview-heading">Overall product sales</h6>
+        <a class="section-note text-decoration-none" href="<?= BASE_URL ?>/inventory">Inventory &amp; fulfillment <i class="bi bi-arrow-up-right"></i></a>
+    </div>
+    <div class="row g-3">
+        <?php foreach ([
+            ['name' => 'Fruiting Bags', 'data' => $fruitingBagSales],
+            ['name' => 'Oyster Mushroom', 'data' => $oysterMushroomSales],
+        ] as $productSummary): ?>
+            <div class="col-md-6">
+                <div class="owner-metric h-100">
+                    <span><?= e($productSummary['name']) ?></span>
+                    <strong><?= peso($productSummary['data']['total_sales'] ?? 0) ?></strong>
+                    <small><?= number_format((float) ($productSummary['data']['quantity_sold'] ?? 0), 2) ?> sold · <?= (int) ($productSummary['data']['transaction_count'] ?? 0) ?> transactions</small>
+                </div>
+            </div>
+        <?php endforeach; ?>
     </div>
 </section>
 
@@ -58,6 +90,151 @@ $harvestColors = ['#24633D', '#4E8961', '#82A98C', '#B4C9B8', '#B3834E', '#64786
         <div class="owner-metric"><span>Expenses this month</span><strong><?= peso($expensesThisMonth) ?></strong></div>
         <div class="owner-metric"><span>Active employees</span><strong><?= (int) $activeEmployees ?></strong></div>
     </div>
+<?php endif; ?>
+
+<?php if ($isOwner): ?>
+<section class="card-panel weather-advisory-card mb-3" id="weatherAdvisory" data-endpoint="<?= e(BASE_URL) ?>/dashboard/weather" aria-labelledby="weather-heading">
+    <div class="dashboard-section-heading weather-heading">
+        <div>
+            <h6 id="weather-heading"><span class="weather-heading-icon"><i data-lucide="cloud-sun" aria-hidden="true"></i></span>Weather &amp; Farm Advisory</h6>
+            <span class="weather-location" id="weatherLocation">Valladolid, Negros Occidental, Philippines</span>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary weather-refresh" id="weatherRefresh" type="button" aria-label="Refresh weather">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i><span>Refresh</span>
+        </button>
+    </div>
+    <div class="weather-status" id="weatherStatus" role="status">Loading current weather…</div>
+    <div class="weather-overview">
+        <div class="weather-current">
+            <span class="weather-current-icon"><i id="weatherCurrentIcon" data-lucide="cloud-sun" aria-hidden="true"></i></span>
+            <div>
+                <div class="weather-temperature"><strong id="weatherTemperature">—</strong><span>°C</span></div>
+                <div class="weather-condition" id="weatherCondition">Waiting for live conditions</div>
+            </div>
+        </div>
+        <div class="weather-facts">
+            <div><i data-lucide="droplets" aria-hidden="true"></i><span>Humidity</span><strong id="weatherHumidity">—</strong></div>
+            <div><i data-lucide="cloud-rain" aria-hidden="true"></i><span>Rain chance</span><strong id="weatherRainChance">—</strong></div>
+            <div><i data-lucide="wind" aria-hidden="true"></i><span>Wind</span><strong id="weatherWind">—</strong></div>
+        </div>
+        <div class="weather-forecast">
+            <div class="weather-forecast-title">Today’s forecast</div>
+            <div class="weather-forecast-condition"><i id="weatherForecastIcon" data-lucide="cloud" aria-hidden="true"></i><strong id="weatherForecastCondition">—</strong></div>
+            <div class="weather-forecast-range"><span id="weatherForecastLow">—</span><span class="weather-range-divider"></span><span id="weatherForecastHigh">—</span></div>
+            <div class="weather-forecast-caption">Low <span id="weatherForecastLowCaption">—</span> · High <span id="weatherForecastHighCaption">—</span></div>
+        </div>
+    </div>
+    <div class="weather-advisory">
+        <div class="weather-advisory-title"><i data-lucide="sprout" aria-hidden="true"></i><strong id="weatherAdvisoryHeadline">Preparing today’s advisory…</strong></div>
+        <div class="weather-advisory-columns">
+            <div><h6>Potential risks</h6><ul id="weatherRisks"><li>Checking forecast…</li></ul></div>
+            <div><h6>Precautions</h6><ul id="weatherPrecautions"><li>Checking forecast…</li></ul></div>
+            <div><h6>Suggested activities</h6><ul id="weatherActivities"><li>Checking forecast…</li></ul></div>
+        </div>
+    </div>
+    <div class="weather-note"><i data-lucide="info" aria-hidden="true"></i> Outdoor weather is not a substitute for actual growing-room temperature and humidity readings.</div>
+    <div class="weather-footer">
+        <span>Last updated: <time id="weatherUpdatedAt">—</time></span>
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo</a>
+    </div>
+</section>
+<script>
+(function () {
+    const widget = document.getElementById('weatherAdvisory');
+    const refreshButton = document.getElementById('weatherRefresh');
+    if (!widget || !refreshButton) return;
+
+    let requestPending = false;
+    let hasWeatherData = false;
+    const value = function (id, text) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = text;
+    };
+    const renderList = function (id, entries) {
+        const list = document.getElementById(id);
+        if (!list) return;
+        list.replaceChildren();
+        entries.forEach(function (entry) {
+            const item = document.createElement('li');
+            item.textContent = entry;
+            list.appendChild(item);
+        });
+    };
+    const formatTemperature = function (number) {
+        return Number(number).toFixed(1);
+    };
+    const formatUpdatedAt = function (timestamp) {
+        const date = new Date(timestamp);
+        return Number.isNaN(date.getTime())
+            ? '—'
+            : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+    };
+    const renderWeather = function (payload) {
+        const data = payload.data;
+        value('weatherLocation', data.location);
+        value('weatherTemperature', formatTemperature(data.current.temperatureC));
+        value('weatherCondition', data.current.condition);
+        value('weatherHumidity', Math.round(data.current.humidity) + '%');
+        value('weatherRainChance', Math.round(data.today.precipitationChance) + '%');
+        value('weatherWind', Number(data.current.windKmh).toFixed(1) + ' km/h');
+        value('weatherForecastCondition', data.today.condition);
+        value('weatherForecastLow', formatTemperature(data.today.lowC) + '°');
+        value('weatherForecastHigh', formatTemperature(data.today.highC) + '°');
+        value('weatherForecastLowCaption', formatTemperature(data.today.lowC) + '°C');
+        value('weatherForecastHighCaption', formatTemperature(data.today.highC) + '°C');
+        value('weatherAdvisoryHeadline', data.advisory.headline);
+        value('weatherUpdatedAt', formatUpdatedAt(data.updatedAt));
+        renderList('weatherRisks', data.advisory.risks);
+        renderList('weatherPrecautions', data.advisory.precautions);
+        renderList('weatherActivities', data.advisory.activities);
+
+        const currentIcon = document.getElementById('weatherCurrentIcon');
+        const forecastIcon = document.getElementById('weatherForecastIcon');
+        if (currentIcon) currentIcon.setAttribute('data-lucide', data.current.icon);
+        if (forecastIcon) forecastIcon.setAttribute('data-lucide', data.today.icon);
+        if (window.lucide) window.lucide.createIcons();
+        hasWeatherData = true;
+        value('weatherStatus', payload.stale
+            ? (payload.message || 'Live update unavailable; showing the last successful weather update.')
+            : 'Live weather conditions for the configured farm location.');
+        widget.classList.toggle('weather-is-stale', Boolean(payload.stale));
+    };
+    const loadWeather = async function (forceRefresh) {
+        if (requestPending) return;
+        requestPending = true;
+        refreshButton.disabled = true;
+        refreshButton.classList.add('is-loading');
+        value('weatherStatus', hasWeatherData ? 'Refreshing weather…' : 'Loading current weather…');
+        const separator = widget.dataset.endpoint.indexOf('?') === -1 ? '?' : '&';
+
+        try {
+            const response = await fetch(widget.dataset.endpoint + (forceRefresh ? separator + 'refresh=1' : ''), {
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+                credentials: 'same-origin'
+            });
+            const payload = await response.json();
+            if (!response.ok || !payload.success || !payload.data) {
+                throw new Error(payload.message || 'Weather data is unavailable.');
+            }
+            renderWeather(payload);
+        } catch (error) {
+            value('weatherStatus', hasWeatherData
+                ? 'Could not refresh live weather; showing the last successful update.'
+                : 'Live weather is currently unavailable. Try refreshing in a moment.');
+            widget.classList.toggle('weather-is-stale', hasWeatherData);
+        } finally {
+            requestPending = false;
+            refreshButton.disabled = false;
+            refreshButton.classList.remove('is-loading');
+        }
+    };
+
+    refreshButton.addEventListener('click', function () { loadWeather(true); });
+    loadWeather(false);
+    window.setInterval(function () { loadWeather(false); }, 15 * 60 * 1000);
+})();
+</script>
 <?php endif; ?>
 
 <div class="row g-3 mb-3">
@@ -352,6 +529,7 @@ $harvestColors = ['#24633D', '#4E8961', '#82A98C', '#B4C9B8', '#B3834E', '#64786
     <div class="dashboard-quick-actions">
         <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/sales"><i data-lucide="receipt"></i> Sales</a>
         <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/delivery"><i data-lucide="truck"></i> Delivery</a>
+        <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/inventory"><i data-lucide="boxes"></i> Overall Inventory</a>
         <a class="btn btn-outline-secondary" href="<?= BASE_URL ?>/settings"><i data-lucide="sliders-horizontal"></i> Account settings</a>
     </div>
 </section>
@@ -389,9 +567,8 @@ Chart.register(neonGlowPlugin);
 function syncHarvestLegendColors() {
     document.querySelectorAll('.harvest-legend-dot').forEach(function (dot) {
         const index = Number(dot.dataset.colorIndex) || 0;
-        dot.style.backgroundColor = isDashboardDarkMode()
-            ? harvestNeonColors[index % harvestNeonColors.length]
-            : harvestColors[index % harvestColors.length];
+        const colors = isDashboardDarkMode() ? harvestNeonColors : harvestColors;
+        dot.style.backgroundColor = colors[index % colors.length];
     });
 }
 
@@ -413,16 +590,16 @@ if (harvestCanvas) {
                 data: harvestValues,
                 backgroundColor: isDashboardDarkMode() ? harvestNeonColors : harvestColors,
                 borderColor: isDashboardDarkMode() ? '#24352A' : getComputedStyle(document.documentElement).getPropertyValue('--cmd-surface').trim(),
-                borderWidth: 4,
-                borderRadius: 6,
-                spacing: 3,
-                hoverOffset: 7
+                borderWidth: 3,
+                borderRadius: 8,
+                spacing: 4,
+                hoverOffset: 10
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '78%',
+            cutout: '70%',
             rotation: -90,
             plugins: { legend: { display: false }, tooltip: {
                 backgroundColor: 'rgba(20, 45, 29, .96)',
