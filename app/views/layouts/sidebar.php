@@ -2,7 +2,7 @@
         <div class="sidebar-brand">
             <span class="sidebar-logo-frame"><img class="sidebar-logo" src="<?= BASE_URL ?>/images/cmd-logo.png" alt="CDM Mushroom Farm"></span>
             <div class="sidebar-brand-copy">
-                <span class="name">CMD</span>
+                <span class="name">CDM</span>
                 <span class="sub">Farm Management</span>
             </div>
             <button type="button" class="sidebar-collapse-btn" id="sidebarCollapse" aria-label="Collapse navigation">
@@ -57,7 +57,7 @@
                     <i data-lucide="menu"></i>
                 </button>
                 <div class="topbar-title">
-                    <span class="topbar-kicker">CMD FARM MANAGEMENT</span>
+                    <span class="topbar-kicker">CDM FARM MANAGEMENT</span>
                     <h5><?= isset($pageTitle) ? e($pageTitle) : 'Dashboard' ?></h5>
                 </div>
             </div>

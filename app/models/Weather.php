@@ -137,7 +137,7 @@ class Weather extends Model
             CURLOPT_CONNECTTIMEOUT => 4,
             CURLOPT_TIMEOUT => 8,
             CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_USERAGENT => 'CMD-Mushroom-Farm/1.0',
+            CURLOPT_USERAGENT => 'CDM-Mushroom-Farm/1.0',
         ]);
         $body = curl_exec($handle);
         $status = (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE);

@@ -35,7 +35,6 @@ class SalesController extends Controller
         if ($this->isPost()) {
             $qty = (float) $this->input('quantity', 0);
             $price = (float) $this->input('unit_price', 0);
-            $method = $this->input('delivery_method', 'Pick up by the customer');
             if ($qty <= 0) {
                 $this->setFlash('danger', 'Sale quantity must be greater than zero.');
                 $this->redirect('sales');
@@ -54,28 +53,21 @@ class SalesController extends Controller
                 $db->prepare("UPDATE finished_products SET quantity=:q,status=:s WHERE finished_id=:id")
                     ->execute(['q' => $next, 's' => $status, 'id' => $fpRow['finished_id']]);
                 $sale = $db->prepare(
-                    "INSERT INTO sales (invoice_no,customer_name,customer_contact,product_name,quantity,unit,unit_price,total_amount,sale_date,payment_status,delivery_method,delivery_address,pickup_date,delivery_date,fulfillment_status,sold_by)
-                     VALUES (:invoice,:customer,:contact,:product,:quantity,:unit,:price,:total,:sale_date,:payment,:method,:address,:pickup,:delivery,:fulfillment,:sold_by)"
+                    "INSERT INTO sales (invoice_no,customer_name,customer_contact,product_name,quantity,unit,unit_price,total_amount,sale_date,payment_status,sold_by)
+                     VALUES (:invoice,:customer,:contact,:product,:quantity,:unit,:price,:total,:sale_date,:payment,:sold_by)"
                 );
                 $sale->execute([
                     'invoice' => $this->input('invoice_no'), 'customer' => $this->input('customer_name'),
                     'contact' => $this->input('customer_contact'), 'product' => $productName, 'quantity' => $qty,
                     'unit' => $this->input('unit', 'kg'), 'price' => $price, 'total' => $qty * $price,
                     'sale_date' => $this->input('sale_date'), 'payment' => $this->input('payment_status', 'Paid'),
-                    'method' => $method, 'address' => $this->input('delivery_address') ?: null,
-                    'pickup' => $this->input('pickup_date') ?: null, 'delivery' => $this->input('delivery_date') ?: null,
-                    'fulfillment' => $method === 'Pick up by the customer' ? 'Pending' : $this->input('owner_status', 'Pending'),
                     'sold_by' => $this->isOwner() ? ($this->input('sold_by') ?: null) : (int) ($_SESSION['employee_id'] ?? 0),
                 ]);
                 $saleId = (int) $db->lastInsertId();
                 $db->prepare(
-                    "INSERT INTO delivery (sale_id,delivery_method,pickup_date,delivery_address,delivery_date,delivery_status,delivery_fee,notes)
-                     VALUES (:sale,:method,:pickup,:address,:date,:status,0,'Created from sales transaction')"
-                )->execute([
-                    'sale' => $saleId, 'method' => $method, 'pickup' => $this->input('pickup_date') ?: null,
-                    'address' => $this->input('delivery_address') ?: '', 'date' => $this->input('delivery_date') ?: null,
-                    'status' => $method === 'Pick up by the customer' ? 'Pending' : $this->input('owner_status', 'Pending'),
-                ]);
+                    "INSERT INTO delivery (sale_id,delivery_address,delivery_status,delivery_fee,notes)
+                     VALUES (:sale,'','Pending',0,'Created automatically from sales')"
+                )->execute(['sale' => $saleId]);
                 $this->model('Inventory')->recordAdjustment('Finished', (int) $fpRow['finished_id'], $productName, -$qty, $this->input('unit', 'kg'), 'Sale', 'Sale', $saleId, 'Sale inventory deduction');
                 $db->commit();
             } catch (Throwable $e) {
@@ -83,7 +75,7 @@ class SalesController extends Controller
                 $this->setFlash('danger', 'Could not record sale: ' . $e->getMessage());
                 $this->redirect('sales');
             }
-            $this->setFlash('success', 'Sale recorded successfully.');
+            $this->setFlash('success', 'Sale recorded. Update its fulfillment in Delivery.');
         }
         $this->redirect('sales');
     }
@@ -120,28 +112,18 @@ class SalesController extends Controller
                 $status = $next <= 0 ? 'Out of Stock' : (($next <= (float) $fpRow['reorder_level']) ? 'Low Stock' : 'In Stock');
                 $db->prepare("UPDATE finished_products SET quantity=:q,status=:s WHERE finished_id=:id")
                     ->execute(['q' => $next, 's' => $status, 'id' => $fpRow['finished_id']]);
-                $method = $this->input('delivery_method', $oldRow['delivery_method'] ?? 'Pick up by the customer');
-                $fulfillment = $method === 'Pick up by the customer' ? 'Pending' : $this->input('owner_status', 'Pending');
                 $sellerId = $this->isOwner()
                     ? ($this->input('sold_by') ?: null)
                     : $oldRow['sold_by'];
                 $db->prepare(
-                    "UPDATE sales SET customer_name=:customer,customer_contact=:contact,product_name=:product,quantity=:quantity,unit=:unit,unit_price=:price,total_amount=:total,sale_date=:sale_date,payment_status=:payment,delivery_method=:method,delivery_address=:address,pickup_date=:pickup,delivery_date=:delivery,fulfillment_status=:fulfillment,sold_by=:sold_by WHERE sale_id=:id"
+                    "UPDATE sales SET customer_name=:customer,customer_contact=:contact,product_name=:product,quantity=:quantity,unit=:unit,unit_price=:price,total_amount=:total,sale_date=:sale_date,payment_status=:payment,sold_by=:sold_by WHERE sale_id=:id"
                 )->execute([
                     'customer' => $this->input('customer_name'), 'contact' => $this->input('customer_contact'),
                     'product' => $productName, 'quantity' => $qty, 'unit' => $this->input('unit'),
                     'price' => $price, 'total' => $qty * $price, 'sale_date' => $this->input('sale_date'),
-                    'payment' => $this->input('payment_status'), 'method' => $method,
-                    'address' => $this->input('delivery_address') ?: null, 'pickup' => $this->input('pickup_date') ?: null,
-                    'delivery' => $this->input('delivery_date') ?: null, 'fulfillment' => $fulfillment,
+                    'payment' => $this->input('payment_status'),
                     'sold_by' => $sellerId, 'id' => (int) $id,
                 ]);
-                $db->prepare("UPDATE delivery SET delivery_method=:method,pickup_date=:pickup,delivery_address=:address,delivery_date=:date,delivery_status=:status WHERE sale_id=:sale")
-                    ->execute([
-                        'method' => $method, 'pickup' => $this->input('pickup_date') ?: null,
-                        'address' => $this->input('delivery_address') ?: '', 'date' => $this->input('delivery_date') ?: null,
-                        'status' => $fulfillment, 'sale' => (int) $id,
-                    ]);
                 $this->model('Inventory')->recordAdjustment('Finished', (int) $fpRow['finished_id'], $productName, -$qty, $this->input('unit', 'kg'), 'Sale Update', 'Sale', (int) $id, 'Sale quantity updated');
                 $db->commit();
             } catch (Throwable $e) {

@@ -1,9 +1,12 @@
 <div class="page-header">
     <div>
         <h3>Delivery</h3>
-        <p>Track customer pick-ups and owner deliveries.</p>
+        <p>Manage the pickup or delivery details for each sale.</p>
     </div>
-    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> New Fulfillment</button>
+</div>
+
+<div class="alert alert-info" role="status">
+    Each sale creates one pending fulfillment automatically. Edit it here to set the method, schedule, address, and status.
 </div>
 
 <ul class="nav nav-tabs delivery-tabs mb-3" role="tablist">
@@ -34,14 +37,19 @@ foreach ($tabs as $tabId => $filter):
                         <td><?= e($d['delivery_method']) ?></td>
                         <td><?= niceDate($d['delivery_method'] === 'Pick up by the customer' ? $d['pickup_date'] : $d['delivery_date']) ?></td>
                         <td style="max-width:220px"><?= $d['delivery_method'] === 'Delivered by the owner' ? e($d['delivery_address']) : '—' ?></td>
-                        <td><?= statusBadge($d['delivery_status']) ?></td>
+                        <td>
+                            <?= statusBadge($d['delivery_status']) ?>
+                            <?php $needsSetup = $d['delivery_method'] === 'Pick up by the customer'
+                                ? empty($d['pickup_date'])
+                                : (empty($d['delivery_date']) || empty($d['delivery_address'])); ?>
+                            <?php if ($needsSetup): ?><small class="d-block text-warning-emphasis">Details needed</small><?php endif; ?>
+                        </td>
                         <td class="text-end">
-                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?= $d['delivery_id'] ?>"><i class="bi bi-pencil"></i></button>
-                            <form action="<?= BASE_URL ?>/delivery/delete/<?= $d['delivery_id'] ?>" method="POST" class="d-inline confirm-delete"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                            <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editModal<?= $d['delivery_id'] ?>" aria-label="Edit fulfillment for <?= e($d['invoice_no']) ?>" title="Edit fulfillment"><i class="bi bi-pencil"></i></button>
                         </td>
                     </tr>
                 <?php endforeach; ?>
-                <?php if (!$shown): ?><tr><td colspan="8" class="text-center text-muted py-4">No fulfillment records.</td></tr><?php endif; ?>
+                <?php if (!$shown): ?><tr><td colspan="8" class="text-center text-muted py-4">No fulfillment records yet. <a href="<?= BASE_URL ?>/sales">Record a sale</a> to create one.</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -70,21 +78,3 @@ foreach ($tabs as $tabId => $filter):
     </div>
 </div>
 <?php endforeach; ?>
-
-<div class="modal fade" id="addModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <form class="modal-content" action="<?= BASE_URL ?>/delivery/store" method="POST">
-            <div class="modal-header"><h5 class="modal-title">New Fulfillment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body row g-3">
-                <div class="col-12"><label class="form-label">Sale / Invoice</label><select name="sale_id" class="form-select" required><option value="">Select sale…</option><?php foreach ($sales as $s): ?><option value="<?= $s['sale_id'] ?>"><?= e($s['invoice_no'].' — '.$s['customer_name'].' ('.$s['product_name'].')') ?></option><?php endforeach; ?></select></div>
-                <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select" id="deliveryMethodSelect"><option value="Delivered by the owner" selected>Delivered by the owner</option><option value="Pick up by the customer">Pick up by the customer</option></select></div>
-                <div class="col-md-6" id="pickupDateField" hidden><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= date('Y-m-d') ?>"></div>
-                <div class="col-md-6" id="ownerAddressField"><label class="form-label">Customer Delivery Address</label><textarea name="delivery_address" class="form-control" rows="2"></textarea></div>
-                <div class="col-md-6" id="ownerDateField"><label class="form-label">Delivery Date</label><input type="date" name="delivery_date" class="form-control"></div>
-                <div class="col-md-6" id="ownerStatusField"><label class="form-label">Delivery Status</label><select name="owner_status" class="form-select"><option>Pending</option><option>For Delivery</option><option>Delivered</option></select></div>
-                <div class="col-12"><label class="form-label">Remarks</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-            </div>
-            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success">Save Fulfillment</button></div>
-        </form>
-    </div>
-</div>

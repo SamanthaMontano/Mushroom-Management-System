@@ -1,3 +1,4 @@
+<div class="white-text-page reports-page">
 <div class="page-header">
     <div>
         <h3>Reports</h3>
@@ -12,6 +13,7 @@
             <label class="form-label">From</label>
             <input type="date" name="from" class="form-control" value="<?= e($from) ?>">
         </div>
+
         <div class="col-md-4">
             <label class="form-label">To</label>
             <input type="date" name="to" class="form-control" value="<?= e($to) ?>">

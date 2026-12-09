@@ -1,6 +1,6 @@
 <?php
 /**
- * CMD - Mushroom Management System
+ * CDM - Mushroom Management System
  * Application entry point / bootstrap
  */
 
@@ -19,8 +19,8 @@ $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME']));
 define('BASE_URL', rtrim($scriptDir, '/'));
 
 // ---- App name ----
-define('APP_NAME', 'CMD');
-define('APP_FULL_NAME', 'Cultivation & Mushroom Data Management System');
+define('APP_NAME', 'CDM');
+define('APP_FULL_NAME', 'Cultivation & Data Management for Mushrooms');
 
 // ---- Config & core ----
 require_once CONFIG_PATH . '/database.php';

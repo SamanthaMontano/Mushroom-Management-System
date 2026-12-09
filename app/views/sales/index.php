@@ -1,7 +1,7 @@
 <div class="page-header">
     <div>
         <h3>Sales</h3>
-        <p>Record and track mushroom product sales.</p>
+        <p>Record invoices and payments. Manage pickup and delivery details in Delivery.</p>
     </div>
     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg"></i> New Sale</button>
 </div>
@@ -11,15 +11,15 @@
     <div class="owner-metric"><span>Paid (money in)</span><strong><?= peso($salesFinancialOverview['paid_sales']) ?></strong></div>
     <div class="owner-metric"><span>Pending / partial</span><strong><?= peso($salesFinancialOverview['unpaid_sales']) ?></strong></div>
 </div>
-<p class="form-text mb-3">Pending and partial totals show the full invoice value; partial payment amounts are not tracked separately.</p>
+<p class="form-text mb-3">Pending and Partial sales are due one month after the sale date. Installment amounts and payment history are not tracked.</p>
 
 <div class="card-panel">
     <div class="table-responsive">
         <table class="table table-hover align-middle">
-            <thead><tr><th>Invoice</th><th>Customer</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Date</th><th>Payment</th><th>Sold By</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Product</th><th>Qty</th><th>Unit Price</th><th>Total</th><th>Date</th><th>Payment</th><th>Next Payment Due</th><th>Sold By</th><th>Actions</th></tr></thead>
             <tbody>
             <?php if (empty($sales)): ?>
-                <tr><td colspan="10" class="text-center text-muted py-4">No sales recorded yet.</td></tr>
+                <tr><td colspan="11" class="text-center text-muted py-4">No sales recorded yet.</td></tr>
             <?php endif; ?>
             <?php foreach ($sales as $s): ?>
                 <tr>
@@ -31,6 +31,7 @@
                     <td class="fw-semibold"><?= peso($s['total_amount']) ?></td>
                     <td><?= niceDate($s['sale_date']) ?></td>
                     <td><?= statusBadge($s['payment_status']) ?></td>
+                    <td><?= in_array($s['payment_status'], ['Pending', 'Partial'], true) ? niceDate($s['next_payment_due']) : '—' ?></td>
                     <td><?= e($s['seller_name'] ?? '—') ?></td>
                     <td class="text-end">
                         <a class="btn btn-sm btn-outline-success" href="<?= BASE_URL ?>/sales/receipt/<?= (int) $s['sale_id'] ?>" target="_blank" rel="noopener noreferrer" aria-label="Print receipt for <?= e($s['invoice_no']) ?>" title="Print receipt"><i class="bi bi-printer"></i></a>
@@ -79,11 +80,6 @@
                         <?php endforeach; ?>
                     </select>
                 </div><?php else: ?><div class="col-md-6"><label class="form-label">Sold By</label><input class="form-control" value="<?= e($s['seller_name'] ?? '—') ?>" readonly></div><?php endif; ?>
-                <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select edit-method"><option value="Pick up by the customer" <?= ($s['delivery_method']??'Pick up by the customer')==='Pick up by the customer'?'selected':'' ?>>Pick up by the customer</option><option value="Delivered by the owner" <?= ($s['delivery_method']??'')==='Delivered by the owner'?'selected':'' ?>>Delivered by the owner</option></select></div>
-                <div class="col-md-6 pickup-field"><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= e($s['pickup_date']) ?>"></div>
-                <div class="col-md-6 owner-field"><label class="form-label">Delivery Address</label><input type="text" name="delivery_address" class="form-control" value="<?= e($s['delivery_address']) ?>"></div>
-                <div class="col-md-6 owner-field"><label class="form-label">Delivery Date</label><input type="date" name="delivery_date" class="form-control" value="<?= e($s['delivery_date']) ?>"></div>
-                <div class="col-md-6 owner-field"><label class="form-label">Delivery Status</label><select name="owner_status" class="form-select"><option <?= ($s['fulfillment_status']??'')==='Pending'?'selected':'' ?>>Pending</option><option <?= ($s['fulfillment_status']??'')==='For Delivery'?'selected':'' ?>>For Delivery</option><option <?= ($s['fulfillment_status']??'')==='Delivered'?'selected':'' ?>>Delivered</option></select></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -120,11 +116,7 @@
                         <?php endforeach; ?>
                     </select>
                 </div><?php else: ?><div class="col-md-4"><label class="form-label">Sold By</label><input class="form-control" value="<?= e($_SESSION['employee_name'] ?? '') ?>" readonly></div><?php endif; ?>
-                <div class="col-md-6"><label class="form-label">Delivery Method</label><select name="delivery_method" class="form-select" id="deliveryMethod"><option selected>Delivered by the owner</option><option>Pick up by the customer</option></select></div>
-                <div class="col-md-6" id="pickupFields" hidden><label class="form-label">Pick-up Date</label><input type="date" name="pickup_date" class="form-control" value="<?= date('Y-m-d') ?>"></div>
-                <div class="col-md-6" id="ownerAddressFields"><label class="form-label">Customer Delivery Address</label><input type="text" name="delivery_address" class="form-control"></div>
-                <div class="col-md-6" id="ownerDateFields"><label class="form-label">Delivery Date</label><input type="date" name="delivery_date" class="form-control"></div>
-                <div class="col-md-6" id="ownerStatusFields"><label class="form-label">Delivery Status</label><select name="owner_status" class="form-select"><option>Pending</option><option>For Delivery</option><option>Delivered</option></select></div>
+                <div class="col-12"><div class="alert alert-info mb-0">A pending fulfillment is created automatically. Set its method, schedule, and status in the Delivery page.</div></div>
             </div>
             <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-success">Save Sale</button></div>
         </form>

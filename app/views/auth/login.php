@@ -17,16 +17,16 @@
         <img class="login-farm-image" src="<?= BASE_URL ?>/images/mushroom-farm.jpg" alt="Mushrooms growing on logs inside a cultivation farm">
         <div class="login-visual-shade"></div>
         <div class="login-visual-content">
-            <a class="login-visual-brand" href="<?= BASE_URL ?>/auth/login" aria-label="CMD sign in">
+            <a class="login-visual-brand" href="<?= BASE_URL ?>/auth/login" aria-label="CDM sign in">
                 <span class="login-logo-frame"><img class="login-visual-logo" src="<?= BASE_URL ?>/images/cmd-logo.png" alt="CDM Mushroom Farm"></span>
                 <span class="login-visual-brand-copy">
-                    <strong>CMD</strong>
+                    <strong>CDM</strong>
                     <small>FARM MANAGEMENT SYSTEM</small>
                 </span>
             </a>
             <div class="login-visual-copy">
                 <span class="login-eyebrow"><i class="bi bi-sunrise"></i> GROWN WITH PURPOSE</span>
-                <h1>CMD Farm Management</h1>
+                <h1>CDM Farm Management</h1>
                 <p>Cultivating Growth Through Smarter Farm Management.</p>
             </div>
             <a class="login-photo-credit" href="https://unsplash.com/s/photos/mushroom-farm" target="_blank" rel="noopener noreferrer">
@@ -40,12 +40,12 @@
             <div class="login-mobile-brand">
                 <span class="login-logo-frame"><img class="login-visual-logo" src="<?= BASE_URL ?>/images/cmd-logo.png" alt="CDM Mushroom Farm"></span>
                 <span class="login-visual-brand-copy">
-                    <strong>CMD</strong>
+                    <strong>CDM</strong>
                     <small>FARM MANAGEMENT SYSTEM</small>
                 </span>
             </div>
             <div class="login-form-heading">
-                <span class="login-form-kicker">WELCOME TO CMD</span>
+                <span class="login-form-kicker">WELCOME TO CDM</span>
                 <h2>Sign in to your account</h2>
                 <p>Choose your account type, then enter your credentials.</p>
             </div>

@@ -25,6 +25,11 @@
             </div>
 
             <article class="receipt-paper" aria-label="Sales receipt">
+                <div class="receipt-watermark" aria-hidden="true">
+                    <span>Brought to you by</span>
+                    <strong>Error 404</strong>
+                    <span>Brain Not Found</span>
+                </div>
                 <header class="receipt-header">
                     <img src="<?= BASE_URL ?>/images/cmd-logo.png" alt="CDM Mushroom Farm" class="receipt-logo">
                     <p class="receipt-business-name">CDM Mushroom Farm</p>
@@ -34,6 +39,9 @@
                 <dl class="receipt-meta">
                     <div><dt>Receipt No.</dt><dd><?= e($sale['invoice_no']) ?></dd></div>
                     <div><dt>Date</dt><dd><?= niceDate($sale['sale_date']) ?></dd></div>
+                    <?php if (in_array($sale['payment_status'], ['Pending', 'Partial'], true)): ?>
+                        <div><dt>Next payment due</dt><dd><?= niceDate($sale['next_payment_due']) ?></dd></div>
+                    <?php endif; ?>
                     <div><dt>Customer</dt><dd><?= e($sale['customer_name']) ?></dd></div>
                     <?php if (!empty($sale['customer_contact'])): ?>
                         <div><dt>Contact</dt><dd><?= e($sale['customer_contact']) ?></dd></div>

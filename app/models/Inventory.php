@@ -94,6 +94,174 @@ class Inventory extends Model
         }
     }
 
+    public function insertRawWithAdjustment(array $data): bool
+    {
+        if ((float) $data['quantity'] < 0) {
+            throw new InvalidArgumentException('Inventory quantity cannot be negative.');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            if (!$this->insert($data)) throw new RuntimeException('Could not add raw inventory item.');
+            $inventoryId = (int) $this->db->lastInsertId();
+            $quantity = (float) $data['quantity'];
+            if ($quantity != 0) {
+                $this->recordAdjustment(
+                    'Raw',
+                    $inventoryId,
+                    (string) $data['item_name'],
+                    $quantity,
+                    (string) $data['unit'],
+                    'Manual Add',
+                    null,
+                    null,
+                    'Raw inventory item added'
+                );
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function updateRawWithAdjustment(int $inventoryId, array $data): bool
+    {
+        if ((float) $data['quantity'] < 0) {
+            throw new InvalidArgumentException('Inventory quantity cannot be negative.');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $row = $this->queryOne("SELECT * FROM inventory WHERE inventory_id=:id FOR UPDATE", ['id' => $inventoryId]);
+            if (!$row) throw new RuntimeException('Raw inventory item not found.');
+
+            if (!$this->update($inventoryId, $data)) throw new RuntimeException('Could not update raw inventory item.');
+            $change = (float) $data['quantity'] - (float) $row['quantity'];
+            if (abs($change) > 0.00001) {
+                $this->recordAdjustment(
+                    'Raw',
+                    $inventoryId,
+                    (string) $data['item_name'],
+                    $change,
+                    (string) $data['unit'],
+                    'Manual Adjustment',
+                    null,
+                    null,
+                    'Raw inventory quantity updated manually'
+                );
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function deleteRawWithAdjustment(int $inventoryId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $row = $this->queryOne("SELECT * FROM inventory WHERE inventory_id=:id FOR UPDATE", ['id' => $inventoryId]);
+            if (!$row) throw new RuntimeException('Raw inventory item not found.');
+            if (!$this->delete($inventoryId)) throw new RuntimeException('Could not delete raw inventory item.');
+            $quantity = (float) $row['quantity'];
+            if ($quantity != 0) {
+                $this->recordAdjustment(
+                    'Raw',
+                    $inventoryId,
+                    (string) $row['item_name'],
+                    -$quantity,
+                    (string) $row['unit'],
+                    'Manual Delete',
+                    null,
+                    null,
+                    'Raw inventory item deleted'
+                );
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function updateFinishedWithAdjustment(int $finishedId, array $data): bool
+    {
+        if ((float) $data['quantity'] < 0) {
+            throw new InvalidArgumentException('Inventory quantity cannot be negative.');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $row = $this->queryOne("SELECT * FROM finished_products WHERE finished_id=:id FOR UPDATE", ['id' => $finishedId]);
+            if (!$row) throw new RuntimeException('Finished product not found.');
+
+            $stmt = $this->db->prepare(
+                "UPDATE finished_products SET product_name=:name,quantity=:qty,unit=:unit,production_date=:production,expiration_date=:expiration,reorder_level=:reorder,status=:status WHERE finished_id=:id"
+            );
+            $updated = $stmt->execute([
+                'name' => $data['product_name'], 'qty' => $data['quantity'], 'unit' => $data['unit'],
+                'production' => $data['production_date'], 'expiration' => $data['expiration_date'],
+                'reorder' => $data['reorder_level'], 'status' => $data['status'], 'id' => $finishedId,
+            ]);
+            if (!$updated) throw new RuntimeException('Could not update finished product.');
+
+            $change = (float) $data['quantity'] - (float) $row['quantity'];
+            if (abs($change) > 0.00001) {
+                $this->recordAdjustment(
+                    'Finished',
+                    $finishedId,
+                    (string) $data['product_name'],
+                    $change,
+                    (string) $data['unit'],
+                    'Manual Adjustment',
+                    null,
+                    null,
+                    'Finished product quantity updated manually'
+                );
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function deleteFinishedWithAdjustment(int $finishedId): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $row = $this->queryOne("SELECT * FROM finished_products WHERE finished_id=:id FOR UPDATE", ['id' => $finishedId]);
+            if (!$row) throw new RuntimeException('Finished product not found.');
+            $stmt = $this->db->prepare("DELETE FROM finished_products WHERE finished_id=:id");
+            if (!$stmt->execute(['id' => $finishedId])) throw new RuntimeException('Could not delete finished product.');
+            $quantity = (float) $row['quantity'];
+            if ($quantity != 0) {
+                $this->recordAdjustment(
+                    'Finished',
+                    $finishedId,
+                    (string) $row['product_name'],
+                    -$quantity,
+                    (string) $row['unit'],
+                    'Manual Delete',
+                    null,
+                    null,
+                    'Finished product deleted'
+                );
+            }
+            $this->db->commit();
+            return true;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $e;
+        }
+    }
+
     public function allFinished(): array
     {
         $order = "CASE status WHEN 'Out of Stock' THEN 0 WHEN 'Low Stock' THEN 1 ELSE 2 END, production_date DESC, finished_id DESC";

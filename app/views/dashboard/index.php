@@ -11,7 +11,35 @@ $harvestColors = ['#6FAF79', '#64B9A5', '#6EA9CC', '#9B89C1', '#C5A65C', '#C47E7
 ?>
 
 <section class="dashboard-welcome<?= $isOwner ? ' dashboard-welcome--owner' : '' ?>">
-    <img class="dashboard-welcome-image" src="<?= BASE_URL ?>/images/mushroom-farm.jpg" alt="" aria-hidden="true">
+    <div id="welcomeProductCarousel" class="carousel slide welcome-product-carousel" data-bs-ride="carousel" data-bs-interval="6000" data-bs-pause="hover" aria-label="CDM mushroom farm and products">
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img class="welcome-product-image" src="<?= BASE_URL ?>/images/mushroom-farm.jpg" alt="Mushrooms growing on logs inside a cultivation farm">
+                <div class="carousel-caption"><span>Grown with care at CDM</span></div>
+            </div>
+            <div class="carousel-item">
+                <img class="welcome-product-image" src="<?= BASE_URL ?>/images/mushroom-cultivation.jpg" alt="Fresh oyster mushrooms growing in clusters">
+                <div class="carousel-caption"><span>Fresh oyster mushroom clusters</span></div>
+            </div>
+            <div class="carousel-item">
+                <img class="welcome-product-image" src="<?= BASE_URL ?>/images/mushroom-harvest.jpg" alt="Farm worker harvesting mushrooms inside a grow room">
+                <div class="carousel-caption"><span>Harvesting in the grow room</span></div>
+            </div>
+        </div>
+        <div class="welcome-carousel-controls" role="group" aria-label="Carousel controls">
+            <button class="welcome-carousel-arrow" type="button" data-bs-target="#welcomeProductCarousel" data-bs-slide="prev" aria-label="Previous slide">
+                <i data-lucide="arrow-left" aria-hidden="true"></i>
+            </button>
+            <div class="carousel-indicators welcome-carousel-indicators">
+                <button type="button" data-bs-target="#welcomeProductCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#welcomeProductCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+                <button type="button" data-bs-target="#welcomeProductCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+            </div>
+            <button class="welcome-carousel-arrow" type="button" data-bs-target="#welcomeProductCarousel" data-bs-slide="next" aria-label="Next slide">
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
     <?php if ($isOwner): ?>
         <div class="dashboard-welcome-decoration" aria-hidden="true">
             <i data-lucide="leaf"></i>

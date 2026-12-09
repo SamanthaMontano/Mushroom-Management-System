@@ -7,7 +7,8 @@ class Sale extends Model
     public function allWithSeller(): array
     {
         return $this->query(
-            "SELECT s.*, CONCAT(e.first_name,' ',e.last_name) AS seller_name
+            "SELECT s.*, DATE_ADD(s.sale_date, INTERVAL 1 MONTH) AS next_payment_due,
+                    CONCAT(e.first_name,' ',e.last_name) AS seller_name
              FROM sales s LEFT JOIN employees e ON e.employee_id = s.sold_by
              ORDER BY s.sale_date DESC, s.sale_id DESC"
         );
@@ -49,7 +50,8 @@ class Sale extends Model
     public function receiptById(int $id)
     {
         return $this->queryOne(
-            "SELECT s.*, CONCAT(e.first_name,' ',e.last_name) AS seller_name
+            "SELECT s.*, DATE_ADD(s.sale_date, INTERVAL 1 MONTH) AS next_payment_due,
+                    CONCAT(e.first_name,' ',e.last_name) AS seller_name
              FROM sales s LEFT JOIN employees e ON e.employee_id = s.sold_by
              WHERE s.sale_id = :sale_id
              LIMIT 1",

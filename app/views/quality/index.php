@@ -2,6 +2,10 @@
     <div><h3>Quality &amp; Losses</h3><p>Rejected products, customer returns, and farm loss history.</p></div>
 </div>
 
+<div class="alert alert-info" role="status">
+    Harvest records graded Reject appear here automatically. Use manual rejection entry only for rejects that are not already recorded against a harvest.
+</div>
+
 <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#rejectedTab" type="button">Rejected Products</button></li>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#returnsTab" type="button">Customer Returns</button></li>
@@ -10,7 +14,7 @@
 
 <div class="tab-content">
     <div class="tab-pane fade show active" id="rejectedTab">
-        <div class="d-flex justify-content-end mb-2"><button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#rejectModal"><i class="bi bi-plus-lg"></i> Record Rejection</button></div>
+        <div class="d-flex justify-content-end mb-2"><button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#rejectModal"><i class="bi bi-plus-lg"></i> Record Other Rejection</button></div>
         <div class="card-panel table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Product</th><th>Quantity</th><th>Date</th><th>Reason</th><th>Recorded By</th><th>Remarks</th></tr></thead><tbody>
         <?php if (empty($rejected)): ?><tr><td colspan="6" class="text-center text-muted py-4">No rejected products.</td></tr><?php endif; ?>
         <?php foreach ($rejected as $r): ?><tr><td class="fw-semibold"><?= e($r['product_name']) ?></td><td><?= number_format($r['quantity'],2) ?> <?= e($r['unit']) ?></td><td><?= niceDate($r['date_rejected']) ?></td><td><?= e($r['reason']) ?></td><td><?= e($r['recorder'] ?? '—') ?></td><td><?= e($r['remarks']) ?></td></tr><?php endforeach; ?>
@@ -32,7 +36,8 @@
     </div>
 </div>
 
-<div class="modal fade" id="rejectModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="POST" action="<?= BASE_URL ?>/quality/rejectedStore"><div class="modal-header"><h5 class="modal-title">Record Rejected Product</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body row g-3">
+<div class="modal fade" id="rejectModal" tabindex="-1"><div class="modal-dialog"><form class="modal-content" method="POST" action="<?= BASE_URL ?>/quality/rejectedStore"><div class="modal-header"><h5 class="modal-title">Record Other Rejection</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body row g-3">
+<div class="col-12"><p class="form-text mb-0">Do not use this form for harvests already graded Reject; those are listed automatically.</p></div>
 <div class="col-md-8"><label class="form-label">Product Name</label><input name="product_name" class="form-control" required></div><div class="col-md-4"><label class="form-label">Unit</label><input name="unit" class="form-control" value="kg"></div>
 <div class="col-md-6"><label class="form-label">Quantity Rejected</label><input type="number" min="0.01" step="0.01" name="quantity" class="form-control" required></div><div class="col-md-6"><label class="form-label">Date Rejected</label><input type="date" name="date_rejected" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
 <div class="col-12"><label class="form-label">Reason</label><textarea name="reason" class="form-control" required></textarea></div><div class="col-12"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control"></textarea></div>

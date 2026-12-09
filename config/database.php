@@ -1,6 +1,6 @@
 <?php
 /**
- * CMD - Mushroom Management System
+ * CDM - Mushroom Management System
  * Database configuration (PDO singleton)
  */
 

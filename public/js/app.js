@@ -1,45 +1,23 @@
-// CMD - shared front-end behaviors
+// CDM - shared front-end behaviors
 
 document.addEventListener('DOMContentLoaded', function () {
-    const deliveryMethod = document.getElementById('deliveryMethod');
-    function toggleDeliveryFields() {
-        if (!deliveryMethod) return;
-        const owner = deliveryMethod.value === 'Delivered by the owner';
-        ['ownerAddressFields','ownerDateFields','ownerStatusFields'].forEach(id => {
-            const el = document.getElementById(id); if (el) el.hidden = !owner;
+    function normalizeSearchText(value) {
+        return String(value || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLocaleLowerCase()
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function matchesSearch(text, query) {
+        const searchableText = normalizeSearchText(text);
+        const terms = normalizeSearchText(query).split(' ').filter(Boolean);
+        return terms.every(function (term) {
+            return searchableText.includes(term);
         });
-        ['pickupFields'].forEach(id => {
-            const el = document.getElementById(id); if (el) el.hidden = owner;
-        });
     }
-    if (deliveryMethod) {
-        deliveryMethod.addEventListener('change', toggleDeliveryFields);
-        toggleDeliveryFields();
-    }
-    document.querySelectorAll('.edit-method').forEach(function (select) {
-        const modal = select.closest('.modal');
-        function toggleEditMethod() {
-            const owner = select.value === 'Delivered by the owner';
-            modal.querySelectorAll('.pickup-field').forEach(el => el.hidden = owner);
-            modal.querySelectorAll('.owner-field').forEach(el => el.hidden = !owner);
-        }
-        select.addEventListener('change', toggleEditMethod);
-        toggleEditMethod();
-    });
-    const deliveryMethodSelect = document.getElementById('deliveryMethodSelect');
-    function toggleDeliveryModalMethod() {
-        if (!deliveryMethodSelect) return;
-        const owner = deliveryMethodSelect.value === 'Delivered by the owner';
-        ['ownerAddressField','ownerDateField','ownerStatusField'].forEach(function (id) {
-            const field = document.getElementById(id); if (field) field.hidden = !owner;
-        });
-        const pickupDate = document.getElementById('pickupDateField');
-        if (pickupDate) pickupDate.hidden = owner;
-    }
-    if (deliveryMethodSelect) {
-        deliveryMethodSelect.addEventListener('change', toggleDeliveryModalMethod);
-        toggleDeliveryModalMethod();
-    }
+
     document.querySelectorAll('.delivery-method-edit').forEach(function (select) {
         const modal = select.closest('.modal');
         function toggleEditDeliveryMethod() {
@@ -50,32 +28,12 @@ document.addEventListener('DOMContentLoaded', function () {
         select.addEventListener('change', toggleEditDeliveryMethod);
         toggleEditDeliveryMethod();
     });
-    document.querySelectorAll('.inventory-search').forEach(function (input) {
+    const inventorySearchInputs = Array.from(document.querySelectorAll('.inventory-search'));
+    inventorySearchInputs.forEach(function (input) {
         input.addEventListener('input', function () {
-            const table = document.querySelector(input.dataset.target);
-            if (!table) return;
-            const query = input.value.trim().toLowerCase();
-            table.querySelectorAll('tbody tr').forEach(row => {
-                row.hidden = query !== '' && !row.textContent.toLowerCase().includes(query);
-            });
+            updateSearch();
         });
     });
-    const salesSort = document.getElementById('overallSalesSort');
-    const salesTableBody = document.querySelector('#overallSalesTable tbody');
-    if (salesSort && salesTableBody) {
-        salesSort.addEventListener('change', function () {
-            const rows = Array.from(salesTableBody.querySelectorAll('tr'));
-            const sortableRows = rows.filter(function (row) { return row.dataset.date; });
-            const sorters = {
-                'date-desc': function (a, b) { return b.dataset.date.localeCompare(a.dataset.date); },
-                'date-asc': function (a, b) { return a.dataset.date.localeCompare(b.dataset.date); },
-                'revenue-desc': function (a, b) { return Number(b.dataset.revenue) - Number(a.dataset.revenue); },
-                'product-asc': function (a, b) { return a.dataset.product.localeCompare(b.dataset.product); }
-            };
-            const sorter = sorters[salesSort.value];
-            if (sorter) sortableRows.sort(sorter).forEach(function (row) { salesTableBody.appendChild(row); });
-        });
-    }
     const root = document.documentElement;
     const themeToggle = document.getElementById('themeToggle');
     const sidebarCollapse = document.getElementById('sidebarCollapse');
@@ -171,26 +129,41 @@ document.addEventListener('DOMContentLoaded', function () {
     const searchWrap = document.getElementById('topbarSearch');
     const searchResults = document.getElementById('globalSearchResults');
     const navLinks = sidebar ? Array.from(sidebar.querySelectorAll('.sidebar-nav a')) : [];
-    const searchableRows = Array.from(document.querySelectorAll('.table tbody tr'));
+    const searchableRows = Array.from(document.querySelectorAll('.table tbody tr:not(.inventory-search-empty)'));
 
     function updateSearch() {
         if (!searchInput || !searchResults) return;
-        const query = searchInput.value.trim().toLocaleLowerCase();
+        const query = searchInput.value;
         let visibleRows = 0;
         searchableRows.forEach(function (row) {
-            const matches = !query || row.textContent.toLocaleLowerCase().includes(query);
+            const table = row.closest('table');
+            const listSearch = table && inventorySearchInputs.find(function (input) {
+                return input.dataset.target === '#' + table.id;
+            });
+            const matches = matchesSearch(row.textContent, query)
+                && (!listSearch || matchesSearch(row.textContent, listSearch.value));
             row.hidden = !matches;
             if (matches && !row.querySelector('td[colspan]')) visibleRows++;
         });
+        inventorySearchInputs.forEach(function (input) {
+            const table = document.querySelector(input.dataset.target);
+            const emptyRow = table && table.querySelector('.inventory-search-empty');
+            if (!table || !emptyRow) return;
+            const hasQuery = Boolean(normalizeSearchText(input.value));
+            const hasVisibleItems = Array.from(table.querySelectorAll('tbody tr')).some(function (row) {
+                return row !== emptyRow && !row.hidden && !row.querySelector('td[colspan]');
+            });
+            emptyRow.hidden = !hasQuery || hasVisibleItems;
+        });
 
         searchResults.replaceChildren();
-        if (!query) {
+        if (!normalizeSearchText(query)) {
             searchResults.hidden = true;
             return;
         }
 
         const matchingLinks = navLinks.filter(function (link) {
-            return link.textContent.trim().toLocaleLowerCase().includes(query);
+            return matchesSearch(link.textContent, query);
         }).slice(0, 6);
         const heading = document.createElement('div');
         heading.className = 'search-results-label';

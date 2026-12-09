@@ -18,7 +18,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css?v=20261201-all-modules-glass-v3">
+<link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css?v=20261209-cdm-ui-v2">
 </head>
 <body>
 <div class="app-shell">
