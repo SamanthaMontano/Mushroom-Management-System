@@ -11,8 +11,7 @@
 </ul>
 
 <p class="inventory-help" role="note">
-    Quantities show stock currently on hand. Low stock means the amount is at or below its reorder level.
-    In Adjustment History, <strong>+</strong> means stock was added and <strong>−</strong> means stock was removed.
+    <strong>Stock guide:</strong> Quantity is stock on hand. Low stock is at or below the reorder level. Accepted harvests add stock; sales reduce it. Editing sets the total on hand; completing processing does not update stock. In Adjustment History, <strong>+</strong> means stock was added and <strong>−</strong> means stock was removed.
 </p>
 
 <div class="tab-content">
@@ -61,11 +60,10 @@
         </tbody></table></div>
     </div>
     <div class="tab-pane fade" id="finishedTab">
-        <p class="inventory-help inventory-finished-note" role="note">Accepted harvests add stock; sales reduce it. Edit quantity to set the total on hand. Completing processing does not change stock.</p>
         <div class="card-panel table-responsive"><table class="table table-hover align-middle" id="finishedTable"><thead><tr><th>Product</th><th>Quantity on hand</th><th>Unit</th><th>Dates</th><th>Status</th><?php if ($isOwner): ?><th>Actions</th><?php endif; ?></tr></thead><tbody>
         <?php if (empty($finished)): ?><tr><td colspan="<?= $isOwner ? 6 : 5 ?>" class="text-center text-muted py-4"><div class="fw-semibold">No finished products yet.</div><div class="small">Save an accepted harvest to create a finished-stock entry.</div></td></tr><?php endif; ?>
         <?php foreach ($finished as $f): ?><tr>
-            <td class="fw-semibold"><?= e($f['product_name']) ?></td><td><?= number_format($f['quantity'],2) ?></td><td><?= e($f['unit']) ?></td><td><div class="small"><span class="text-muted">Produced:</span> <?= niceDate($f['production_date']) ?></div><div class="small"><span class="text-muted">Expires:</span> <?= niceDate($f['expiration_date']) ?></div></td><td><?= statusBadge($f['status']) ?></td>
+            <td class="fw-semibold"><?= e($f['product_name']) ?></td><td><?= number_format($f['quantity'],2) ?></td><td><?= e($f['unit']) ?></td><td><div class="small text-nowrap"><span class="text-muted">Prod.</span> <?= niceDate($f['production_date'], 'M j, y') ?></div><div class="small text-nowrap"><span class="text-muted">Exp.</span> <?= niceDate($f['expiration_date'], 'M j, y') ?></div></td><td><?= statusBadge($f['status']) ?></td>
             <?php if ($isOwner): ?><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" title="Edit finished product" aria-label="Edit <?= e($f['product_name']) ?>" data-bs-toggle="modal" data-bs-target="#finishedEdit<?= $f['finished_id'] ?>"><i class="bi bi-pencil"></i></button> <form action="<?= BASE_URL ?>/inventory/finishedDelete/<?= $f['finished_id'] ?>" method="POST" class="d-inline confirm-delete"><button class="btn btn-sm btn-outline-danger" title="Delete finished product" aria-label="Delete <?= e($f['product_name']) ?>"><i class="bi bi-trash"></i></button></form></td><?php endif; ?>
         </tr><?php endforeach; ?>
         </tbody></table></div>

@@ -3438,9 +3438,6 @@ html:not([data-theme="dark"]) .app-shell:not(:has(.dashboard-welcome)) .topbar-s
     border-color: #a9d8a9;
     box-shadow: 0 0 0 3px rgba(112, 180, 118, .22);
 }
-.inventory-page .inventory-finished-note {
-    margin-bottom: 0;
-}
 .inventory-page > .nav-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
