@@ -9,11 +9,11 @@ class Database
     private static ?PDO $instance = null;
 
     // ---- Update these to match your environment ----
-    private static string $host    = 'localhost';
-    private static string $dbname  = 'mushroom_db';
-    private static string $user    = 'root';
-    private static string $pass    = '';
-    private static string $charset = 'utf8mb4';
+    private static string $host = 'sql306.infinityfree.com';
+private static string $dbname = 'if0_43655569_cdmmushroom';
+private static string $user = 'if0_43655569';
+private static string $pass = 'cdmmushroom2026';
+private static string $charset = 'utf8mb4';
     // --------------------------------------------------
 
     public static function getConnection(): PDO
